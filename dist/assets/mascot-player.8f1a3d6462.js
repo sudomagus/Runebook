@@ -4,4 +4,5 @@ function update(){if(!machine)return;cancelAnimationFrame(frame);const pose=want
 function stir(){clearTimeout(nap);nap=setTimeout(()=>{asleep=true;update();},SLEEP_AFTER);if(asleep){asleep=false;update();}}
 function begin(){machine=new SudomagusMascot.Machine('idle');start=performance.now()-SETTLED*1000;new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;update();}).observe(svg);const watch=new MutationObserver(update);watch.observe(root,{attributeFilter:['data-theme']});watch.observe(body,{attributeFilter:['data-pose','data-topic','data-search']});calm.addEventListener('change',update);for(const type of['pointermove','keydown','scroll'])addEventListener(type,stir,{passive:true});stir();update();}
 function load(){if(!MASCOT_SHOWN.matches)return MASCOT_SHOWN.addEventListener('change',load,{once:true});const script=document.createElement('script');script.src=rigUrl;script.onload=begin;document.head.append(script);}
-if(document.readyState==='complete')load();else addEventListener('load',load,{once:true});})();
+function loadAfterPage(){if(document.readyState==='complete')load();else addEventListener('load',load,{once:true});}
+if(document.prerendering)document.addEventListener('prerenderingchange',loadAfterPage,{once:true});else loadAfterPage();})();

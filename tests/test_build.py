@@ -8,6 +8,7 @@ import pytest
 from conftest import ARTICLE
 from runebook.build import build_site
 from runebook.checks import check_project
+from runebook.styles import page_css
 
 
 @pytest.fixture
@@ -47,7 +48,33 @@ def test_a_repost_credits_and_links_the_original(build, workspace):
 def test_a_page_loads_only_the_components_it_uses(build):
     assert "ui-cwc" not in build()
     page = build(f'{ARTICLE}\n<figure class="rb-fig">\n<div class="ui-cwc">x</div>\n<figcaption>x</figcaption>\n</figure>\n')
-    assert re.search(r'<link rel="stylesheet" href="/Runebook/assets/ui-cwc\.\w+\.css">', page)
+    assert ".ui-cwc{" in page
+
+
+def test_a_page_carries_only_the_css_it_can_match(build, workspace):
+    article = build()
+    home = (workspace.output / "index.html").read_text(encoding="utf-8")
+    assert 'rel="stylesheet"' not in article + home
+    assert ".rb-tile{" in home and ".rb-tile{" not in article
+    assert ".rb-prose>p{" in article and ".rb-prose>p{" not in home
+    assert ".ui-cmc__item{" in article, "rows that only site.js makes keep their style"
+
+
+def test_css_keeps_what_scripts_add_and_drops_the_rest():
+    css = """
+    .a, .gone { top: 0 } .gone .a { top: 1px } .a:not(.gone) { top: 2px } .made { animation: spin 1s }
+    [data-is-open] .a { top: 3px } .a[data-size="xl"] { top: 4px } [aria-busy="true"] { top: 5px }
+    @media print { .gone { top: 6px } } @media screen { .a { top: 7px } }
+    @keyframes spin { to { top: 8px } } @keyframes unused { to { top: 9px } }
+    """
+    kept = page_css(css, '<p class="a" data-size="sm">', ["node.className = 'made'; node.dataset.isOpen = ''"])
+    assert re.findall(r"top:(\d)", kept) == ["0", "2", "3", "5", "7", "8"]
+    assert ".gone{" not in kept
+
+
+def test_links_are_prepared_ahead_of_the_click(build):
+    rules = json.loads(re.search(r'<script type="speculationrules">(.*?)</script>', build(), re.S)[1])
+    assert {rule["eagerness"] for rule in rules["prerender"]} == {"immediate", "eager"}
 
 
 def test_a_figure_keeps_its_blank_lines_and_scopes_its_style(build):
@@ -78,7 +105,7 @@ def test_code_is_highlighted_and_marked(build):
 
 def test_a_diff_marks_every_changed_line(build):
     page = build(f"{ARTICLE}\n```diff\n kept\n-old\n+new\n```\n")
-    assert re.findall(r'data-diff="(\w+)"', page) == ["removed", "added"]
+    assert re.findall(r'data-diff="(\w+)"', page.split("</head>")[1]) == ["removed", "added"]
 
 
 def test_links_to_articles_become_addresses(build):

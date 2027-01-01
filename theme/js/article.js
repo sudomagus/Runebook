@@ -11,8 +11,14 @@ for (const button of document.querySelectorAll('.ui-codec__copy')) {
 }
 
 followContents();
-startFigures();
-drawDiagrams();
+// In a page prepared ahead of the click, figures wait until the reader opens it.
+if (document.prerendering) document.addEventListener('prerenderingchange', showFigures, { once: true });
+else showFigures();
+
+function showFigures() {
+  startFigures();
+  drawDiagrams();
+}
 
 function followContents() {
   const links = [...document.querySelectorAll('.rb-toc .rb-jump')];

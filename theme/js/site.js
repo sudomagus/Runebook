@@ -20,10 +20,15 @@
   let index;
   let results = [];
   let selected = 0;
+  const rows = new WeakMap(); // every item of the index keeps its row, so typing only rearranges them
 
   const loadIndex = () => (index ??= fetch(dialog.dataset.index).then((response) => response.json()).catch(() => {
     index = undefined; // try again next time
     return { Articles: [], Topics: [] };
+  }));
+  const displays = Object.fromEntries(['light', 'dark'].map((theme) => {
+    const name = `Switch to ${theme} mode`;
+    return [theme, [{ name, hint: '', text: name.toLowerCase(), run: flipTheme }]];
   }));
 
   async function openSearch() {
@@ -40,14 +45,13 @@
     return node;
   }
 
-  function resultRow(group, item, position) {
+  function resultRow(group, item) {
     const row = element(item.url ? 'a' : 'button', 'ui-cmc__item');
-    row.id = `rb-result-${position}`;
     row.role = 'option';
     row.tabIndex = -1;
     if (item.url) row.href = item.url;
     else row.addEventListener('click', () => { item.run(); dialog.close(); });
-    row.addEventListener('pointermove', () => select(position));
+    row.addEventListener('pointermove', () => { if (results[selected] !== row) select(results.indexOf(row)); });
     row.innerHTML = `<span class="ui-cmc__icon"><svg viewBox="0 0 24 24" class="ui-cmc__glyph" aria-hidden="true"><path d="${ICONS[group]}"></path></svg></span>`;
     const text = element('span', 'ui-cmc__text');
     text.append(element('span', 'ui-cmc__name', item.name), element('span', 'ui-cmc__hint', item.hint));
@@ -56,9 +60,19 @@
   }
 
   async function search() {
-    const words = input.value.trim().toLowerCase().split(/\s+/);
-    const display = `Switch to ${root.dataset.theme === 'dark' ? 'light' : 'dark'} mode`;
-    const groups = { ...(await loadIndex()), Display: [{ name: display, hint: '', text: display.toLowerCase(), run: flipTheme }] };
+    await fillList();
+    document.body.dataset.search = results.length ? 'found' : 'none';
+    select(0);
+  }
+
+  let listed; // what the list shows: the query, and the theme that the switch in it leads to
+  async function fillList() {
+    const query = input.value.trim();
+    const words = query.toLowerCase().split(/\s+/);
+    const groups = { ...(await loadIndex()), Display: displays[root.dataset.theme === 'dark' ? 'light' : 'dark'] };
+    const key = `${groups.Display[0].name} ${query}`;
+    if (key === listed) return;
+    listed = index && key; // without an index the list is not complete yet
 
     results = [];
     const pill = element('span', 'ui-cmc__pill');
@@ -72,16 +86,16 @@
       group.ariaLabel = name;
       group.append(element('span', 'ui-cmc__label', name));
       for (const item of found) {
-        const row = resultRow(name, item, results.length);
+        if (!rows.has(item)) rows.set(item, resultRow(name, item));
+        const row = rows.get(item);
+        row.id = `rb-result-${results.length}`;
         results.push(row);
         group.append(row);
       }
       inner.append(group);
     }
     if (results.length) list.replaceChildren(pill, inner);
-    else list.replaceChildren(element('p', 'rb-search__none', `Nothing matches “${input.value.trim()}”. Try a topic, like agents or evals.`));
-    document.body.dataset.search = results.length ? 'found' : 'none';
-    select(0);
+    else list.replaceChildren(element('p', 'rb-search__none', `Nothing matches “${query}”. Try a topic, like agents or evals.`));
   }
 
   function select(position) {
@@ -112,7 +126,10 @@
 
   const opener = document.querySelector('[data-search-open]');
   opener.addEventListener('click', openSearch);
-  opener.addEventListener('pointerenter', loadIndex, { once: true });
+  // The index is small, so the list is made ready once the page has nothing better to do.
+  const whenIdle = () => (window.requestIdleCallback ?? setTimeout)(() => { if (!dialog.open) fillList(); });
+  if (document.readyState === 'complete') whenIdle();
+  else addEventListener('load', whenIdle, { once: true });
   document.addEventListener('keydown', (event) => {
     const typing = event.target.closest?.('input, textarea, select, [contenteditable]');
     const shortcut = (event.key === 'k' && (event.metaKey || event.ctrlKey)) || (event.key === '/' && !typing);
@@ -120,5 +137,18 @@
     event.preventDefault();
     openSearch();
   });
+  // Browsers that can't prepare the next page on their own at least get it into their cache.
+  if (!HTMLScriptElement.supports?.('speculationrules') && !navigator.connection?.saveData) {
+    const fetched = new Set();
+    const fetchPage = ({ target }) => {
+      const link = target.closest?.('a[href]');
+      if (!link || link.origin !== location.origin || link.pathname === location.pathname) return;
+      const page = link.href.split('#')[0];
+      if (!fetched.has(page)) fetch(page, { priority: 'low' }).catch(() => fetched.delete(page));
+      fetched.add(page);
+    };
+    for (const type of ['pointerover', 'touchstart', 'focusin']) document.addEventListener(type, fetchPage, { passive: true });
+  }
+
   addEventListener('pageshow', (event) => { if (event.persisted && dialog.open) dialog.close(); });
 })();
