@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_article_meta.html" import meta %}
+{% set topics = catalog.used_categories %}
+
+{% block head %}
+<link rel="canonical" href="{{ site.url }}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{ site.url }}">
+{% endblock %}
+
+{% block scripts %}<script src="{{ player_js }}" data-rig="{{ mascot_js }}" defer></script>{% endblock %}
+{% block body_attributes %}data-view="library" data-hue="yellow" data-pose="idle"{% endblock %}
+
+{% block content %}
+<section class="rb-mast">
+<div class="rb-mast__in">
+<p class="rb-mast__text" aria-live="polite">{{ site.tagline }}</p>
+<h1 class="rb-mast__word">{% include "_wordmark.html" %}</h1>
+<div class="rb-mast__mascot">{% include "_mascot.html" %}</div>
+</div>
+</section>
+<main class="rb-home" id="main">
+<div class="rb-home__bar">
+<div role="group" aria-label="Topics" class="ui-tglc rb-topics" data-size="lg" data-variant="buttons">
+<button type="button" class="ui-tglc__item" aria-pressed="true" data-topic="" data-hue="yellow" data-pose="idle" data-text="{{ site.tagline }}"><span class="rb-dot" aria-hidden="true"></span><span class="ui-tglc__label">All articles</span><span class="rb-topics__count">{{ catalog.articles | length }}</span></button>
+{% for topic in topics %}
+<button type="button" class="ui-tglc__item" aria-pressed="false" data-topic="{{ topic.id }}" data-hue="{{ topic.hue }}" data-pose="{{ topic.mascot }}" data-text="{{ topic.description }}"><span class="rb-dot" aria-hidden="true"></span><span class="ui-tglc__label">{{ topic.name }}</span><span class="rb-topics__count"></span></button>
+{% endfor %}
+</div>
+<div class="ui-selc rb-pick" data-size="md">
+<button type="button" class="ui-selc__trigger" role="combobox" aria-haspopup="listbox" aria-label="Topic" aria-expanded="false" aria-controls="rb-pick-list"><span class="rb-dot" aria-hidden="true"></span><span class="ui-selc__value">All articles</span><span class="ui-selc__chevron" aria-hidden="true">{{ icon('chevron') }}</span></button>
+<div class="ui-selc__list" id="rb-pick-list" role="listbox" aria-label="Topic" hidden>
+<span class="ui-selc__glow" aria-hidden="true"></span>
+<div class="ui-selc__option" role="option" id="rb-topic-all" aria-selected="true" data-topic="" data-hue="yellow"><span class="rb-dot" aria-hidden="true"></span><span class="ui-selc__text"><span class="ui-selc__option-label">All articles</span></span><span class="rb-topics__count"></span><span class="ui-selc__check" aria-hidden="true">{{ icon('check', 1.8) }}</span></div>
+{% for topic in topics %}
+<div class="ui-selc__option" role="option" id="rb-topic-{{ topic.id }}" aria-selected="false" data-topic="{{ topic.id }}" data-hue="{{ topic.hue }}"><span class="rb-dot" aria-hidden="true"></span><span class="ui-selc__text"><span class="ui-selc__option-label">{{ topic.name }}</span></span><span class="rb-topics__count"></span><span class="ui-selc__check" aria-hidden="true">{{ icon('check', 1.8) }}</span></div>
+{% endfor %}
+</div>
+</div>
+<div class="ui-segc rb-kinds" data-size="md" data-variant="tray" data-ready="true"><div class="ui-segc__scroller"><div class="ui-segc__track" role="radiogroup" aria-label="Show">
+<span class="ui-segc__pill" aria-hidden="true"></span>
+{% for kind, name in [('all', 'All'), ('original', 'Originals'), ('repost', 'Reposts')] %}
+<button type="button" class="ui-segc__opt" role="radio" aria-checked="{{ 'true' if loop.first else 'false' }}" tabindex="{{ 0 if loop.first else -1 }}" data-kind="{{ kind }}"{% if kind == 'repost' %} data-text="{{ site.repost_tagline }}"{% endif %}><span class="ui-segc__content"><span class="ui-segc__label">{{ name }}</span></span></button>
+{% endfor %}
+</div></div></div>
+</div>
+<ol class="rb-tiles">
+{% for article in catalog.articles %}
+<li class="rb-tile" data-hue="{{ article.topic.hue }}" data-topics="{{ article.categories | map(attribute='id') | join(' ') }}" data-kind="{{ 'repost' if article.repost else 'original' }}">
+<p class="rb-tile__meta">{{ meta(article, 'md') }}</p>
+<h2 class="rb-tile__title"><a href="{{ article_url(article) }}">{{ article.title }}</a></h2>
+{% if article.repost %}<p class="rb-tile__by">By {{ article.repost.byline }}, {{ article.repost.source }}</p>{% endif %}
+<p class="rb-tile__sum">{{ article.description }}</p>
+</li>
+{% endfor %}
+</ol>
+<div class="ui-estc" hidden><p class="ui-estc__title"></p><p class="ui-estc__text">Show everything on this topic instead.</p><div class="ui-estc__action"><button type="button" class="ui-buttonc" data-variant="secondary" data-size="md"><span class="ui-buttonc__label">Show all</span></button></div></div>
+</main>
+{% endblock %}
+
+{# Inline, so the tiles are laid out and filtered before the first paint. #}
+{% block end %}<script>{{ library_js }}</script>{% endblock %}

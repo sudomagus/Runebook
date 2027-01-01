@@ -1,0 +1,11 @@
+{% macro icon(name, width=1.6) %}
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="{{ width }}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ {
+  'search': 'M17 17L21 21M19 11a8 8 0 1 0-16 0 8 8 0 0 0 16 0z',
+  'moon': 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',
+  'sun': 'M16.5 12a4.5 4.5 0 1 0-9 0 4.5 4.5 0 0 0 9 0zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4',
+  'chevron': 'M6 9s4.42 6 6 6 6-6 6-6',
+  'check': 'M5 13l4.5 4.5L19 7',
+  'repost': 'M17 3l4 4-4 4M21 7H8a4 4 0 0 0-4 4v1M7 21l-4-4 4-4M3 17h13a4 4 0 0 0 4-4v-1',
+  'external': 'M7 17L17 7M9 7h8v8',
+}[name] }}"></path></svg>
+{%- endmacro %}

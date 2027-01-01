@@ -1,0 +1,41 @@
+/* Resets from AUI's own bundle, then what Runebook adds to the tokens. */
+:root { --aui-font: var(--font-sans); --aui-font-mono: var(--font-mono); }
+*, ::before, ::after { box-sizing: border-box; }
+html { text-size-adjust: 100%; -webkit-text-size-adjust: 100%; }
+html, body { margin: 0; }
+button, input, textarea, select, code, pre, kbd { font: inherit; color: inherit; }
+h1, h2, h3, p, ul, ol, figure { margin: 0; }
+a { color: inherit; text-decoration: none; }
+[hidden] { display: none !important; }
+:where(:focus-visible:not(input, textarea, select, [contenteditable])) { outline: var(--focus-width) solid var(--aui-focus); outline-offset: var(--focus-offset); }
+:where(a, button, [tabindex], summary):where(:focus-visible) { border-radius: 6px; }
+
+:root { --rb-page: #ffffff; --rb-quiet: rgba(0, 0, 0, 0.6); --rb-navy: #0000a6; --rb-logo: #121213; color-scheme: light; }
+:root[data-theme="dark"] { --rb-page: #141416; --rb-quiet: var(--aui-muted); --rb-navy: #2b2bd6; --rb-logo: #ededee; color-scheme: dark; }
+[data-theme="light"] .rb-when-dark, [data-theme="dark"] .rb-when-light { display: none; }
+
+/* One color per topic: a ground and an ink of the same hue, turned deep for the dark theme. */
+[data-hue="yellow"] { --ground: #ffd12e; --on: #121213; }
+[data-hue="orange"] { --ground: #ffb066; --on: #5a2500; }
+[data-hue="green"] { --ground: #8fe3b0; --on: #07402a; }
+[data-hue="red"] { --ground: #ffafa8; --on: #7a1410; }
+[data-hue="purple"] { --ground: #cfb8ff; --on: #31106e; }
+[data-hue="blue"] { --ground: #a6daff; --on: #06306b; }
+[data-theme="dark"] [data-hue="yellow"] { --ground: #33290a; --on: #ffd12e; }
+[data-theme="dark"] [data-hue="orange"] { --ground: #3b220d; --on: #ffb877; }
+[data-theme="dark"] [data-hue="green"] { --ground: #0f3322; --on: #8fe3b0; }
+[data-theme="dark"] [data-hue="red"] { --ground: #431a17; --on: #ffb7b0; }
+[data-theme="dark"] [data-hue="purple"] { --ground: #2a1d4d; --on: #cfb8ff; }
+[data-theme="dark"] [data-hue="blue"] { --ground: #0e2a49; --on: #a6daff; }
+
+/* Pages and filters cross-fade instead of flashing. */
+@view-transition { navigation: auto; }
+::view-transition-group(root) { animation-duration: var(--duration-standard); }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+}

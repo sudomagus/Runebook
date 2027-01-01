@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pi Durable: the agent is a file, not a process · Runebook</title>
+<meta name="description" content="What each brick is for, and how to wire them into a Slack agent, a software factory or a system of your own.">
+<meta name="author" content="sudomagus">
+<meta name="color-scheme" content="light dark">
+<meta property="og:site_name" content="Runebook">
+<meta property="og:title" content="Pi Durable: the agent is a file, not a process · Runebook">
+<meta property="og:description" content="What each brick is for, and how to wire them into a Slack agent, a software factory or a system of your own.">
+<link rel="canonical" href="https://sudomagus.github.io/Runebook/articles/pi-durable/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sudomagus.github.io/Runebook/articles/pi-durable/">
+<meta property="article:published_time" content="2027-01-01">
+<link rel="icon" href="/Runebook/assets/favicon.0b4687ae9e.svg" type="image/svg+xml">
+<link rel="preload" href="/Runebook/assets/inter-latin-wght-normal.7607354f1c.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/Runebook/assets/site.a715471ebd.css">
+<script>(()=>{let theme;try{theme=localStorage.getItem('theme');}catch{}
+document.documentElement.dataset.theme=theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');})();</script>
+<script src="/Runebook/assets/site.1ebb1cc8ab.js" defer></script>
+<script src="/Runebook/assets/article.9b4aa782ab.js" type="module"></script><script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/Runebook/*"},"eagerness":"moderate"}]}</script>
+</head>
+<body class="rb" data-view="article">
+<a class="rb-skip" href="#main">Skip to content</a>
+<header class="rb-head">
+<div class="rb-head__row">
+<a class="rb-logo" href="/Runebook/" aria-label="sudomagus, all articles"><svg viewBox="-12 0 4191.6 780" aria-hidden="true"><path fill="#E93423" d="M132 0H462V78H660V156H594V234H132Z"></path><path fill="var(--rb-navy)" d="M66 156H594V234H660V312H726V546H0V312H66Z"></path><path fill="#3B84F5" d="M132 234H594V312H660V468H594V546H660V624H726V702H660V780H528V624H198V780H66V702H0V624H66V546H132V468H66V312H132ZM594 702H660V624H594ZM132 624H66V702H132Z"></path><path fill="#FFFFFF" d="M198 312H264V390H198ZM462 312H528V390H462Z"></path><path fill="#000000" d="M198 390H264V468H198ZM462 390H528V468H462Z"></path><path fill="var(--rb-logo)" d="M3394.4 762.2Q3344.6 762.2 3306.5 744.5Q3268.4 726.7 3245.8 694.4L3299.4 640.8Q3317.5 662.1 3339.8 673.4Q3362.1 684.7 3393.7 684.7Q3433.1 684.7 3456.1 664.7Q3479 644.7 3479 609.1V583.3Q3467.1 594.7 3451.6 602.4Q3424.7 615.6 3390.5 615.6Q3348.5 615.6 3314.9 595.3Q3281.3 574.9 3262.3 539.4Q3243.2 503.9 3243.2 459.9Q3243.2 416 3262.3 381.1Q3281.3 346.2 3314.9 325.9Q3348.5 305.5 3390.5 305.5Q3425.4 305.5 3452.2 319.1Q3467.9 327 3479.7 338.4V312H3563.6V607.9Q3563.6 654.4 3542 688.9Q3520.3 723.5 3482.2 742.9Q3444.1 762.2 3394.4 762.2ZM1798.9 630.5Q1755.6 630.5 1721.3 609.1Q1687.1 587.8 1667.4 551Q1647.7 514.2 1647.7 468.3Q1647.7 421.8 1667.4 385Q1687.1 348.2 1721 326.9Q1754.9 305.5 1798.9 305.5Q1832.4 305.5 1859.3 319.1Q1875.1 327.1 1887.4 338.9V157H1972V624H1888V595.7Q1875.7 607.8 1859.6 616.2Q1832.4 630.5 1798.9 630.5ZM2369.2 624V312H2453.9V339.1Q2465.2 327.9 2479.7 320.1Q2506.8 305.5 2541.1 305.5Q2573.4 305.5 2599.9 320.1Q2622.1 332.3 2636.5 352.6Q2652.2 332.8 2674.8 320.7Q2703.2 305.5 2738.1 305.5Q2773 305.5 2800.7 320.1Q2828.5 334.6 2844.7 361.7Q2860.8 388.9 2860.8 426.3V624H2776.2V439.9Q2776.2 412.8 2759.1 397.6Q2742 382.4 2716.8 382.4Q2700.6 382.4 2686.7 389.2Q2672.8 396 2665.1 408.9Q2657.3 421.8 2657.3 439.9V624H2572.7V439.9Q2572.7 412.8 2555.6 397.6Q2538.5 382.4 2513.3 382.4Q2496.5 382.4 2482.9 389.2Q2469.4 396 2461.6 408.9Q2453.9 421.8 2453.9 439.9V624ZM3037.2 630.5Q2994.5 630.5 2960.3 609.1Q2926.1 587.8 2906.7 551Q2887.3 514.2 2887.3 468.3Q2887.3 421.8 2906.7 385Q2926.1 348.2 2960.3 326.9Q2994.5 305.5 3037.2 305.5Q3070.8 305.5 3097.2 319.1Q3114.8 328.1 3127.6 341.7V312H3211.6V624H3127.6V593.8Q3114.8 607.4 3097.2 616.6Q3070.8 630.5 3037.2 630.5ZM2170.9 630.5Q2123.8 630.5 2086 608.8Q2048.2 587.2 2025.9 550Q2003.6 512.9 2003.6 467Q2003.6 421.2 2025.6 384.7Q2047.6 348.2 2085.7 326.5Q2123.8 304.9 2170.3 304.9Q2218.1 304.9 2255.9 326.5Q2293.7 348.2 2315.6 384.7Q2337.6 421.2 2337.6 467Q2337.6 512.9 2315.6 550Q2293.7 587.2 2255.9 608.8Q2218.1 630.5 2170.9 630.5ZM3748.4 630.5Q3707 630.5 3675.1 613Q3643.1 595.6 3625 564.6Q3606.9 533.6 3606.9 492.9V312H3692.2V490.9Q3692.2 510.3 3698.6 524.2Q3705.1 538.1 3718 545.2Q3730.9 552.3 3748.4 552.3Q3774.9 552.3 3789.7 536.1Q3804.6 520 3804.6 490.9V312H3889.2V492.9Q3889.2 534.2 3871.4 565.2Q3853.7 596.2 3821.7 613.3Q3789.7 630.5 3748.4 630.5ZM1481.7 630.5Q1440.3 630.5 1408.4 613Q1376.4 595.6 1358.3 564.6Q1340.2 533.6 1340.2 492.9V312H1425.5V490.9Q1425.5 510.3 1432 524.2Q1438.4 538.1 1451.3 545.2Q1464.2 552.3 1481.7 552.3Q1508.2 552.3 1523 536.1Q1537.9 520 1537.9 490.9V312H1622.5V492.9Q1622.5 534.2 1604.7 565.2Q1587 596.2 1555 613.3Q1523 630.5 1481.7 630.5ZM1191.7 631.1Q1165.2 631.1 1139.7 624Q1114.1 616.9 1092.8 604.3Q1071.5 591.7 1056 573.6L1106.4 522.6Q1122.5 540.7 1143.9 549.7Q1165.2 558.8 1191 558.8Q1211.7 558.8 1222.3 552.9Q1233 547.1 1233 535.5Q1233 522.6 1221.7 515.5Q1210.4 508.4 1192.3 503.5Q1174.2 498.7 1154.5 492.5Q1134.8 486.4 1116.7 476.4Q1098.6 466.4 1087.3 448.6Q1076 430.9 1076 402.4Q1076 372.7 1090.6 350.8Q1105.1 328.8 1132.2 316.5Q1159.4 304.2 1196.2 304.2Q1234.9 304.2 1266.3 317.8Q1297.6 331.4 1318.3 358.5L1267.2 409.5Q1253 392.1 1235.3 384.3Q1217.5 376.6 1196.8 376.6Q1178.1 376.6 1168.1 382.4Q1158.1 388.2 1158.1 398.6Q1158.1 410.2 1169.4 416.6Q1180.7 423.1 1198.8 428Q1216.8 432.8 1236.5 438.9Q1256.2 445.1 1274 456Q1291.8 467 1303.1 485.1Q1314.4 503.2 1314.4 531.6Q1314.4 577.5 1281.4 604.3Q1248.5 631.1 1191.7 631.1ZM4041 631.1Q4014.5 631.1 3989 624Q3963.5 616.9 3942.2 604.3Q3920.8 591.7 3905.3 573.6L3955.7 522.6Q3971.9 540.7 3993.2 549.7Q4014.5 558.8 4040.3 558.8Q4061 558.8 4071.7 552.9Q4082.3 547.1 4082.3 535.5Q4082.3 522.6 4071 515.5Q4059.7 508.4 4041.6 503.5Q4023.6 498.7 4003.9 492.5Q3984.1 486.4 3966.1 476.4Q3948 466.4 3936.7 448.6Q3925.4 430.9 3925.4 402.4Q3925.4 372.7 3939.9 350.8Q3954.4 328.8 3981.6 316.5Q4008.7 304.2 4045.5 304.2Q4084.3 304.2 4115.6 317.8Q4146.9 331.4 4167.6 358.5L4116.6 409.5Q4102.4 392.1 4084.6 384.3Q4066.8 376.6 4046.2 376.6Q4027.4 376.6 4017.4 382.4Q4007.4 388.2 4007.4 398.6Q4007.4 410.2 4018.7 416.6Q4030 423.1 4048.1 428Q4066.2 432.8 4085.9 438.9Q4105.6 445.1 4123.4 456Q4141.1 467 4152.4 485.1Q4163.7 503.2 4163.7 531.6Q4163.7 577.5 4130.8 604.3Q4097.8 631.1 4041 631.1ZM2170.3 551.7Q2194.2 551.7 2212.6 541Q2231 530.3 2241 511.3Q2251 492.2 2251 467.7Q2251 443.1 2240.7 424.4Q2230.4 405.7 2212.3 395Q2194.2 384.3 2170.3 384.3Q2147 384.3 2128.9 395Q2110.9 405.7 2100.5 424.4Q2090.2 443.1 2090.2 467.7Q2090.2 492.2 2100.5 511.3Q2110.9 530.3 2128.9 541Q2147 551.7 2170.3 551.7ZM3052.7 552.3Q3088.2 552.3 3110.2 528.7Q3132.1 505.1 3132.1 467.7Q3132.1 443.1 3122.1 424.1Q3112.1 405 3094.3 394.4Q3076.6 383.7 3052.7 383.7Q3029.4 383.7 3011.7 394.4Q2993.9 405 2983.9 424.1Q2973.9 443.1 2973.9 467.7Q2973.9 492.9 2983.9 511.9Q2993.9 531 3011.7 541.6Q3029.4 552.3 3052.7 552.3ZM1813.1 552.3Q1837 552.3 1854.7 541.6Q1872.5 531 1882.5 511.9Q1892.5 492.9 1892.5 467.7Q1892.5 443.1 1882.5 424.1Q1872.5 405 1854.7 394.4Q1837 383.7 1813.7 383.7Q1789.8 383.7 1772 394.7Q1754.3 405.7 1744.3 424.4Q1734.3 443.1 1734.3 467.7Q1734.3 492.9 1744.3 511.9Q1754.3 531 1772.4 541.6Q1790.5 552.3 1813.1 552.3ZM3407.3 538.7Q3430.6 538.7 3447.7 528.7Q3464.8 518.7 3474.5 500.9Q3484.2 483.2 3484.2 460.6Q3484.2 437.3 3474.5 419.9Q3464.8 402.4 3447.7 392.4Q3430.6 382.4 3407.3 382.4Q3384 382.4 3366.6 392.4Q3349.2 402.4 3339.5 420.2Q3329.8 438 3329.8 460.6Q3329.8 482.5 3339.5 500.3Q3349.2 518.1 3366.6 528.4Q3384 538.7 3407.3 538.7Z"></path></svg></a>
+<span class="rb-head__sep" aria-hidden="true"></span>
+<nav aria-label="Breadcrumb" class="ui-bcrc rb-head__crumbs">
+<ol class="ui-bcrc__list">
+<li class="ui-bcrc__item"><a class="ui-bcrc__link" href="/Runebook/"><span class="ui-bcrc__label">Runebook</span></a></li>
+<li class="ui-bcrc__sep" role="presentation" aria-hidden="true">/</li>
+<li class="ui-bcrc__item rb-crumb-topic"><a class="ui-bcrc__link" href="/Runebook/?topic=agents"><span class="ui-bcrc__label">Agents</span></a></li>
+</ol>
+</nav>
+<div class="rb-head__tools">
+<button type="button" class="ui-buttonc" data-variant="secondary" data-size="md" data-icon-left="true" data-search-open aria-label="Search articles" aria-keyshortcuts="/ Control+K Meta+K"><span class="ui-buttonc__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 17L21 21M19 11a8 8 0 1 0-16 0 8 8 0 0 0 16 0z"></path></svg></span><span class="ui-buttonc__label">Search</span></button>
+<button type="button" class="ui-icbc" data-variant="ghost" data-size="md" data-theme-toggle aria-label="Switch between light and dark mode" title="Switch between light and dark mode"><span class="ui-icbc__icon rb-when-light" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg></span><span class="ui-icbc__icon rb-when-dark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 12a4.5 4.5 0 1 0-9 0 4.5 4.5 0 0 0 9 0zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"></path></svg></span></button>
+</div>
+</div>
+</header>
+<div class="rb-shell">
+<div class="rb-side">
+<nav class="rb-toc" aria-label="In this article">
+<p class="rb-toc__label">In this article</p>
+<ol>
+<li><a class="rb-jump" href="#the-process-comes-and-goes-the-agent-stays">The process comes and goes, the agent stays</a></li>
+<li><a class="rb-jump" href="#every-step-is-saved-before-the-next-one-starts">Every step is saved before the next one starts</a></li>
+<li><a class="rb-jump" href="#three-things-can-wake-an-agent">Three things can wake an agent</a></li>
+<li><a class="rb-jump" href="#tools-are-choices-hooks-are-rules">Tools are choices, hooks are rules</a></li>
+<li><a class="rb-jump" href="#stop-follows-the-owner">Stop follows the owner</a></li>
+<li><a class="rb-jump" href="#the-parts-you-can-swap">The parts you can swap</a></li>
+<li><a class="rb-jump" href="#system-1-an-agent-in-slack">System 1: an agent in Slack</a></li>
+<li><a class="rb-jump" href="#system-2-a-software-factory">System 2: a software factory</a></li>
+<li><a class="rb-jump" href="#more-systems-the-same-three-questions">More systems, the same three questions</a></li>
+<li><a class="rb-jump" href="#what-it-leaves-to-you">What it leaves to you</a></li>
+<li><a class="rb-jump" href="#which-brick-for-which-need">Which brick for which need</a></li>
+</ol>
+
+</nav>
+</div>
+<main class="rb-main" id="main">
+<article>
+<p class="rb-meta"><span class="ui-bdgc" data-tone="success" data-size="sm"><span class="ui-bdgc__label">Agents</span></span>
+<span class="ui-bdgc" data-tone="info" data-size="sm"><span class="ui-bdgc__label">Production</span></span>
+<span><time datetime="2027-01-01">1 Jan 2027</time> · 9 min read</span>
+</p>
+<h1 class="rb-article__title">Pi Durable: the agent is a file, not a process</h1>
+<p class="rb-article__lead">What each brick is for, and how to wire them into a Slack agent, a software factory or a system of your own.</p>
+<details class="rb-inline-toc">
+<summary>In this article<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9s4.42 6 6 6 6-6 6-6"></path></svg></summary>
+<ol>
+<li><a class="rb-jump" href="#the-process-comes-and-goes-the-agent-stays">The process comes and goes, the agent stays</a></li>
+<li><a class="rb-jump" href="#every-step-is-saved-before-the-next-one-starts">Every step is saved before the next one starts</a></li>
+<li><a class="rb-jump" href="#three-things-can-wake-an-agent">Three things can wake an agent</a></li>
+<li><a class="rb-jump" href="#tools-are-choices-hooks-are-rules">Tools are choices, hooks are rules</a></li>
+<li><a class="rb-jump" href="#stop-follows-the-owner">Stop follows the owner</a></li>
+<li><a class="rb-jump" href="#the-parts-you-can-swap">The parts you can swap</a></li>
+<li><a class="rb-jump" href="#system-1-an-agent-in-slack">System 1: an agent in Slack</a></li>
+<li><a class="rb-jump" href="#system-2-a-software-factory">System 2: a software factory</a></li>
+<li><a class="rb-jump" href="#more-systems-the-same-three-questions">More systems, the same three questions</a></li>
+<li><a class="rb-jump" href="#what-it-leaves-to-you">What it leaves to you</a></li>
+<li><a class="rb-jump" href="#which-brick-for-which-need">Which brick for which need</a></li>
+</ol>
+
+</details>
+<div class="rb-prose">
+<p>Most agents live inside a process. Close the laptop, deploy a new version or run out of memory, and the agent is gone, with everything it was doing. <a href="https://github.com/earendil-works/pi/tree/main/packages/durable">Pi Durable</a>, an open-source TypeScript library by Earendil, turns that around: the agent is a file, and a process is only something that works on it for a while.</p>
+<p>Once you see it that way, every brick has an obvious place. A Slack agent and a software factory turn out to be the same machine with different wiring, and this article builds both.</p>
+<h2 id="the-process-comes-and-goes-the-agent-stays">The process comes and goes, the agent stays<a class="rb-anchor" href="#the-process-comes-and-goes-the-agent-stays" aria-label="Link to this section">#</a></h2>
+<p>Follow one request over two days. Ann asks a Slack agent to roll a service back, and the agent isn’t allowed to do that alone. Read from top to bottom: the left bar is the process, the right bar is the agent.</p>
+<figure data-figure="1" class="rb-fig" aria-label="A timeline over two days. Three short processes come and go, with a night and a crash between them. The agent next to them is one unbroken bar from the question to the answer.">
+<style>@keyframes figure-1-grow { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }@keyframes figure-1-show { from { opacity: 0; } }[data-figure="1"] {
+.life { display: grid; grid-template-columns: 56px 56px minmax(0, 1fr); column-gap: var(--space-12); max-width: 520px; }
+.head { padding-bottom: var(--space-8); color: var(--aui-muted); font-size: 12px; text-align: center; }
+.proc { border-radius: var(--aui-radius); background: var(--aui-info-soft); border: 1px solid var(--aui-info); color: var(--aui-info); font-weight: 500; display: grid; place-items: center; }
+.crash { border-bottom: 4px solid var(--aui-danger); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.agent { grid-column: 2; grid-row: 2 / 8; border-radius: var(--aui-radius); background: var(--aui-success-soft); border: 1px solid var(--aui-success); color: var(--aui-success); font-weight: 500; display: grid; place-items: center; transform-origin: top; animation: figure-1-grow 4.2s linear both; }
+.agent span { writing-mode: vertical-rl; }
+.say { grid-column: 3; padding: var(--space-12) 0; color: var(--aui-ink); animation: figure-1-show 0.4s var(--aui-ease) both; }
+.say b { display: block; color: var(--aui-muted); font-size: 12px; font-weight: 400; }
+.night { padding-block: 32px; }
+.pop { animation: figure-1-show 0.4s var(--aui-ease) both; }
+
+
+}</style>
+<div class="life">
+<div class="head">Process</div><div class="head">Agent</div><div></div>
+<div class="proc pop" style="grid-column: 1; grid-row: 2 / 4;">1</div>
+<div class="proc crash pop" style="grid-column: 1; grid-row: 5 / 7; animation-delay: 2.1s;">2</div>
+<div class="proc pop" style="grid-column: 1; grid-row: 7; animation-delay: 3.5s;">3</div>
+<div class="agent"><span>one SQLite file</span></div>
+<div class="say" style="grid-row: 2;"><b>Mon 16:40</b>Ann asks for a rollback.</div>
+<div class="say" style="grid-row: 3; animation-delay: 0.7s;"><b>Mon 16:41</b>The agent posts a question with two buttons. It has nothing left to do, so the process may end.</div>
+<div class="say night" style="grid-row: 4; animation-delay: 1.4s;"><b>Night</b>Nothing runs. The question waits in the file.</div>
+<div class="say" style="grid-row: 5; animation-delay: 2.1s;"><b>Tue 09:05</b>Ann clicks Allow. A new process opens the file and the rollback runs.</div>
+<div class="say" style="grid-row: 6; animation-delay: 2.8s;"><b>Tue 09:06</b>It crashes while the model writes its answer.</div>
+<div class="say" style="grid-row: 7; animation-delay: 3.5s;"><b>Tue 09:07</b>A third process asks the model again. Ann gets her answer, and the rollback ran once.</div>
+</div>
+</figure>
+<p>The right bar never breaks. Three processes worked on one agent, and none of them knew about the others. Everything that matters was in storage: the messages, the step in progress, and the question still waiting for a click.</p>
+<p>In code, that is one file to open and one call to continue:</p>
+<figure class="ui-codec" data-numbers="true" style="--ui-codec-digits: 2"><figcaption class="ui-codec__head"><span class="ui-codec__label">agent.ts</span><button type="button" class="ui-codec__copy" aria-label="Copy code" title="Copy code"><svg class="ui-codec__copy-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8.5" height="8.5" rx="2"></rect><path d="M10.5 3.75v-.25A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9a1.5 1.5 0 0 0 1.5 1.5h.25"></path></svg><svg class="ui-codec__copy-done" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.4 6.6 11.3 12.5 4.9"></path></svg></button></figcaption><div class="ui-codec__scroll" tabindex="0" role="region" aria-label="agent.ts"><pre class="ui-codec__pre"><code class="ui-codec__code"><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">1</span><span class="ui-codec__text"><span class="ui-codec__t-kw">const</span> storage = <span class="ui-codec__t-kw">await</span> <span class="ui-codec__t-fn">openNodeSqliteStorage</span>(<span class="ui-codec__t-str">"./agent.sqlite"</span>);</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">2</span><span class="ui-codec__text"><span class="ui-codec__t-kw">const</span> harness = <span class="ui-codec__t-kw">await</span> Harness.<span class="ui-codec__t-fn">open</span>(storage, { models, registry, env }, context);</span></span><span class="ui-codec__line" data-marked="true"><span class="ui-codec__ln" aria-hidden="true">3</span><span class="ui-codec__text">harness.<span class="ui-codec__t-fn">resume</span>(); <span class="ui-codec__t-com">// finish whatever the last process left open</span></span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">4</span><span class="ui-codec__text"></span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">5</span><span class="ui-codec__text"><span class="ui-codec__t-kw">const</span> chat = <span class="ui-codec__t-kw">await</span> harness.<span class="ui-codec__t-fn">root</span>(context, { agent: { model } });</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">6</span><span class="ui-codec__text"><span class="ui-codec__t-kw">await</span> chat.<span class="ui-codec__t-fn">submit</span>(</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">7</span><span class="ui-codec__text">  { <span class="ui-codec__t-kw">type</span>: <span class="ui-codec__t-str">"input"</span>, content: <span class="ui-codec__t-str">"Fix the flaky login test"</span>,</span></span><span class="ui-codec__line" data-marked="true"><span class="ui-codec__ln" aria-hidden="true">8</span><span class="ui-codec__text">    requestId: <span class="ui-codec__t-str">"job-42"</span> }, <span class="ui-codec__t-com">// sent twice, it still counts once</span></span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">9</span><span class="ui-codec__text">  context,</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">10</span><span class="ui-codec__text">);</span></span></code></pre></div></figure>
+<p>The <strong>harness</strong> is the open file plus the machinery that works on it. A <strong>conversation</strong> is one transcript inside it, and a harness can hold as many as you like. The <code>requestId</code> protects the way in: a client that isn’t sure its message arrived can send it again without asking twice.</p>
+<h2 id="every-step-is-saved-before-the-next-one-starts">Every step is saved before the next one starts<a class="rb-anchor" href="#every-step-is-saved-before-the-next-one-starts" aria-label="Link to this section">#</a></h2>
+<p>Inside the harness, all work is cut into <strong>tasks</strong>. A model call is a task, each tool call is a task, and so is any step you add yourself. A task saves a checkpoint at the end of each phase, so a crash only costs the step it lands on. What happens to that step depends on what it was:</p>
+<figure data-figure="2" class="rb-fig" aria-label="Five kinds of work meet the same crash. A finished step is read from the file, a model request is sent again, a tool marked safe runs again, any other tool does not run again, and a sleeping step stays asleep.">
+<style>@keyframes figure-2-fall { from { transform: scaleY(0); } }@keyframes figure-2-after { from { opacity: 0; transform: translateX(-8px); } }[data-figure="2"] {
+.cut { display: grid; grid-template-columns: minmax(0, 1fr) 2px minmax(0, 1fr); row-gap: var(--space-8); max-width: 560px; }
+.top { padding: 0 var(--space-12) var(--space-4); color: var(--aui-muted); font-size: 12px; }
+.line { grid-column: 2; grid-row: 1 / 7; background: var(--aui-danger); transform-origin: top; animation: figure-2-fall 0.5s 0.5s var(--aui-ease) both; }
+
+.was { grid-column: 1; padding: var(--space-8) var(--space-12); border: 1px solid var(--aui-border-strong); border-right: 0; border-radius: var(--aui-radius) 0 0 var(--aui-radius); color: var(--aui-ink); font-weight: 500; }
+.done { margin-right: var(--space-24); border-right: 1px solid var(--aui-border-strong); border-radius: var(--aui-radius); }
+.rest { border-style: dashed; }
+.then { grid-column: 3; padding: var(--space-8) var(--space-12); border-radius: 0 var(--aui-radius) var(--aui-radius) 0; background: var(--aui-subtle); color: var(--aui-ink); animation: figure-2-after 0.6s var(--aui-ease) both; }
+.again { background: var(--aui-info-soft); }
+.never { background: var(--aui-danger-soft); }
+
+}</style>
+<div class="cut">
+<div class="top" style="grid-column: 1; grid-row: 1;">When the process dies</div>
+<div class="line"></div>
+<div class="top" style="grid-column: 3; grid-row: 1;">What the next one does</div>
+<div class="was done" style="grid-row: 2;">A finished step</div><div class="then" style="grid-row: 2; animation-delay: 1s;">Reads the result from the file</div>
+<div class="was" style="grid-row: 3;">A model request</div><div class="then again" style="grid-row: 3; animation-delay: 1.2s;">Sends it again</div>
+<div class="was" style="grid-row: 4;">A tool marked safe</div><div class="then again" style="grid-row: 4; animation-delay: 1.4s;">Runs it again</div>
+<div class="was" style="grid-row: 5;">Any other tool</div><div class="then never" style="grid-row: 5; animation-delay: 1.6s;">Doesn’t run it. The model is told it was interrupted</div>
+<div class="was rest" style="grid-row: 6;">A sleeping step</div><div class="then" style="grid-row: 6; animation-delay: 1.8s;">Lets it sleep</div>
+</div>
+</figure>
+<p>The third and fourth lines are the one decision you make for every tool. Reading a file twice is harmless, so mark that tool <code>replay: &quot;safe&quot;</code>. Sending an email twice isn’t, so leave the mark off, and the model decides what to do about the interruption.</p>
+<p>One gap stays open in any system like this: a crash after the email left and before “sent” was saved. When that matters, save an idempotency key with <code>api.memo()</code> before the call and hand it to the other service, or look first whether the work is already done.</p>
+<h2 id="three-things-can-wake-an-agent">Three things can wake an agent<a class="rb-anchor" href="#three-things-can-wake-an-agent" aria-label="Link to this section">#</a></h2>
+<p>An agent at rest is only data, so something has to come in from outside. There are three ways in, and when you design a system, this is the first thing to draw.</p>
+<figure data-figure="3" class="rb-fig" aria-label="New work, an answer and a date each lead into one box, the storage, which holds conversations, tasks and your own state. Two ways lead out: a live view for screens, and a task that delivers to other services.">
+<style>@keyframes figure-3-drop { from { opacity: 0; transform: translateY(-8px); } }@keyframes figure-3-pour { from { transform: scaleY(0); } }[data-figure="3"] {
+.map { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: var(--space-8); max-width: 560px; text-align: center; }
+.door { grid-column: span 2; padding: var(--space-12) var(--space-4); border: 1px solid var(--aui-border-strong); border-radius: var(--aui-radius); color: var(--aui-ink); animation: figure-3-drop 0.5s var(--aui-ease) both; }
+.door b, .out b { display: block; font-weight: 500; }
+.door code, .out code { display: block; font-family: var(--font-mono); font-size: 11px; color: var(--aui-muted); }
+.pipe { grid-column: span 2; justify-self: center; position: relative; width: 1px; height: 32px; background: var(--aui-ink); transform-origin: top; animation: figure-3-pour 0.4s linear both; }
+.pipe::after { content: ""; position: absolute; left: -3px; bottom: 0; width: 7px; height: 7px; border: solid var(--aui-ink); border-width: 0 1px 1px 0; transform: rotate(45deg); }
+.wide { grid-column: span 3; }
+.store { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-8); padding: var(--space-12); border: 1px solid var(--aui-success); border-radius: var(--aui-radius-lg); background: var(--aui-success-soft); }
+.store p { grid-column: 1 / -1; margin: 0; color: var(--aui-success); font-weight: 500; }
+.store span { padding: var(--space-8) var(--space-4); border-radius: var(--aui-radius); background: var(--aui-surface); color: var(--aui-ink); }
+.out { grid-column: span 3; padding: var(--space-12) var(--space-4); border: 1px solid var(--aui-border-strong); border-radius: var(--aui-radius); color: var(--aui-ink); animation: figure-3-drop 0.5s 1.6s var(--aui-ease) both; }
+
+
+}</style>
+<div class="map">
+<div class="door"><b>New work</b><code>submit()</code></div>
+<div class="door" style="animation-delay: 0.2s;"><b>An answer</b><code>signal()</code></div>
+<div class="door" style="animation-delay: 0.4s;"><b>A date</b><code>sleepUntil()</code></div>
+<div class="pipe" style="animation-delay: 0.7s;"></div><div class="pipe" style="animation-delay: 0.7s;"></div><div class="pipe" style="animation-delay: 0.7s;"></div>
+<div class="store"><p>Storage</p><span>Conversa&shy;tions</span><span>Tasks</span><span>Your own state</span></div>
+<div class="pipe wide" style="animation-delay: 1.3s;"></div><div class="pipe wide" style="animation-delay: 1.3s;"></div>
+<div class="out"><b>Any screen</b><code>watch()</code></div>
+<div class="out"><b>Slack, GitHub, mail</b><code>a task</code></div>
+</div>
+</figure>
+<p><strong>New work</strong> is a message for a conversation, or a task you create yourself when the steps are yours. <strong>A date</strong> is an alarm that a task sets for itself: a reminder, a retry, every morning at seven. <strong>An answer</strong> is the one people miss. A task goes to sleep on a named key, and whatever comes from outside, a click or a CI webhook, is delivered to that key with <code>harness.signal()</code>. If two people click, the first one counts and the second gets <code>duplicate</code>.</p>
+<p>There are two ways out. A screen calls <code>watch()</code>: it gets the current state, then every change, so a second browser or a late visitor sees the same thing. Everything else, such as posting to Slack, is a task, because then a crash can’t lose the delivery.</p>
+<p>Messages don’t wait politely until the agent is free. When one arrives in the middle of a run, you choose where it lands:</p>
+<figure data-figure="4" class="rb-fig" aria-label="The same message arrives during a tool call in two lanes. As a steer it is placed right after the tool, before the next model call. As a follow-up it is placed after the answer and starts a new run.">
+<style>@keyframes figure-4-hop-one { from { transform: translate(-100%, -130%); } 40% { transform: translate(-100%, -130%); } }@keyframes figure-4-hop-two { from { transform: translate(-320%, -130%); } 40% { transform: translate(-320%, -130%); } }[data-figure="4"] {
+.lanes { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-4); max-width: 600px; font-size: 12px; text-align: center; }
+.name { grid-column: 1 / -1; text-align: left; color: var(--aui-ink); font-size: 13px; }
+.name b { font-weight: 500; }
+.pin { grid-column: 2; color: var(--aui-warning); font-size: 11px; line-height: 14px; white-space: nowrap; justify-self: center; }
+.step { padding: var(--space-8) 0; border-radius: var(--aui-radius-sm); background: var(--aui-subtle); color: var(--aui-ink); }
+.end { background: var(--aui-success-soft); }
+.msg { padding: var(--space-8) 0; border: 1px solid var(--aui-warning); border-radius: var(--aui-radius-sm); background: var(--aui-warning-soft); color: var(--aui-warning); font-weight: 500; }
+.one { animation: figure-4-hop-one 1.4s 0.6s var(--aui-ease) both; }
+.two { animation: figure-4-hop-two 1.4s 0.6s var(--aui-ease) both; }
+.gap { grid-column: 1 / -1; height: var(--space-12); }
+
+
+}</style>
+<div class="lanes">
+<div class="name"><b>Steer</b>: joins the work in progress</div>
+<div class="pin">sent here ↓</div>
+<div class="step" style="grid-column: 1;">Model</div><div class="step">Tool</div><div class="msg one">Ann</div><div class="step">Model</div><div class="step end">Answer</div>
+<div class="gap"></div>
+<div class="name"><b>Follow-up</b>: waits, then starts a run of its own</div>
+<div class="pin">sent here ↓</div>
+<div class="step" style="grid-column: 1;">Model</div><div class="step">Tool</div><div class="step">Model</div><div class="step end">Answer</div><div class="msg two">Ann</div><div class="step">Model</div><div class="step end">Answer</div>
+</div>
+</figure>
+<p>“Use pnpm, not npm” is a steer, because it’s worthless after the answer. “Also update the changelog” is a follow-up. Follow-up is the default, and <code>whenBusy: &quot;steer&quot;</code> changes it per message.</p>
+<h2 id="tools-are-choices-hooks-are-rules">Tools are choices, hooks are rules<a class="rb-anchor" href="#tools-are-choices-hooks-are-rules" aria-label="Link to this section">#</a></h2>
+<p>You give an agent its abilities with <strong>extensions</strong>: named bundles of tools, prompt sections, hooks and tasks. The difference between two of those matters most. A tool is something the model may use. A hook runs whether the model likes it or not, at a fixed place in the run:</p>
+<figure data-figure="5" class="rb-fig" aria-label="A run from message to end. Before the loop, sections build the prompt. Inside the loop, the model is called and tools run, with beforeTool, afterTool and afterTools around the tools. After the loop, onYield decides if the answer stands, then afterRun delivers it.">
+<style>@keyframes figure-5-step { from { opacity: 0; transform: translateY(-6px); } }[data-figure="5"] {
+.rail { box-sizing: border-box; max-width: 576px; padding: 0 var(--space-8); }
+.stop { padding: var(--space-8) var(--space-12); border: 1px solid var(--aui-border-strong); border-radius: var(--aui-radius); background: var(--aui-subtle); color: var(--aui-ink); font-weight: 500; }
+.hook { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: var(--space-12); margin-left: var(--space-16); padding: var(--space-8) 0 var(--space-8) var(--space-16); border-left: 1px solid var(--aui-border-strong); color: var(--aui-ink); }
+.hook code { font-family: var(--font-mono); font-size: 12px; color: var(--aui-info); }
+.key { border-left: 3px solid var(--aui-info); padding-left: 14px; }
+.loop { margin: 0 calc(var(--space-8) * -1); padding: var(--space-8); border: 1px dashed var(--aui-border-strong); border-radius: var(--aui-radius-lg); }
+.loop > p { margin: 0 0 var(--space-8); color: var(--aui-muted); font-size: 12px; }
+.seq > *, .loop > * { animation: figure-5-step 0.4s var(--aui-ease) both; }
+
+}</style>
+<div class="rail seq">
+<div class="stop">A message is placed</div>
+<div class="hook" style="animation-delay: 0.2s;"><code>sections</code><span>Build the prompt: role, house rules, current plan</span></div>
+<div class="loop" style="animation-delay: 0.4s;">
+<p>Repeats until the model asks for no more tools</p>
+<div class="stop" style="animation-delay: 0.5s;">The model is called</div>
+<div class="hook key" style="animation-delay: 0.8s;"><code>beforeTool</code><span>Ask a person, block the call, correct its arguments</span></div>
+<div class="stop" style="animation-delay: 1.1s;">The tool runs</div>
+<div class="hook" style="animation-delay: 1.4s;"><code>afterTool</code><span>Shorten the result, remove a secret from it</span></div>
+<div class="hook" style="animation-delay: 1.6s;"><code>afterTools</code><span>Stop after this round</span></div>
+</div>
+<div class="hook key" style="animation-delay: 1.9s;"><code>onYield</code><span>Have the answer reviewed, and send the agent back if it isn’t good enough</span></div>
+<div class="stop" style="animation-delay: 2.2s;">The answer stands</div>
+<div class="hook key" style="animation-delay: 2.5s;"><code>afterRun</code><span>Run the tests, post the answer to Slack</span></div>
+<div class="stop" style="animation-delay: 2.8s;">The run is over</div>
+</div>
+</figure>
+<p>The three with a thick line carry most systems: <code>beforeTool</code> is for permission, <code>onYield</code> for quality and <code>afterRun</code> for delivery. Look at where the last two sit. During <code>onYield</code>, whoever asked is still waiting, so they never receive an answer your reviewer refused. At <code>afterRun</code>, they already have it.</p>
+<p>Hooks can also wait. <code>beforeTool</code> may return a sleep, and the other two may return tasks, so an approval can take a day without a process standing by. And extensions can be replaced while the agent runs: work in progress finishes with the old code, and the next step uses the new one.</p>
+<h2 id="stop-follows-the-owner">Stop follows the owner<a class="rb-anchor" href="#stop-follows-the-owner" aria-label="Link to this section">#</a></h2>
+<p>Each conversation has its own model, tools, instructions and working folder. It can be new, or a <strong>fork</strong> that continues from any point of another one. So a subagent is nothing special: it’s a conversation that belongs to a tool call. Ownership is drawn here as boxes inside boxes, and it decides what the Stop button reaches.</p>
+<figure data-figure="6" class="rb-fig" aria-label="Inside the main chat sits a run, which contains a subagent call, which contains the researcher's conversation, which contains a bash call. Pressing Stop ends them from the inside out. A background ticket beside the run keeps working.">
+<style>@keyframes figure-6-halt { from { border-color: var(--aui-border-strong); } }@keyframes figure-6-tell { from { opacity: 0; } }[data-figure="6"] {
+.nest { max-width: 520px; }
+.box { padding: var(--space-8) var(--space-12) var(--space-12); border: 1px solid var(--aui-border-strong); border-radius: var(--aui-radius-lg); color: var(--aui-ink); }
+.box .box { margin-top: var(--space-8); }
+.row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-12); }
+.row b { font-weight: 500; }
+.row span { color: var(--aui-danger); font-size: 12px; }
+.halt { border-color: var(--aui-danger); animation: figure-6-halt 0.5s linear both; }
+.halt > .row { animation-delay: inherit; }
+.halt > .row span { animation: figure-6-tell 0.3s linear both; animation-delay: inherit; }
+.alive { border-color: var(--aui-success); background: var(--aui-success-soft); }
+.alive .row span { color: var(--aui-success); }
+
+
+}</style>
+<div class="nest box"><div class="row"><b>Main chat</b></div>
+<div class="box halt" style="animation-delay: 3s;"><div class="row"><b>Run: answering Ann</b><span>stopped 4th</span></div>
+<div class="box halt" style="animation-delay: 2.2s;"><div class="row"><b>Tool call: subagent</b><span>stopped 3rd</span></div>
+<div class="box halt" style="animation-delay: 1.4s;"><div class="row"><b>Conversation: researcher</b><span>stopped 2nd</span></div>
+<div class="box halt" style="animation-delay: 0.6s;"><div class="row"><b>Tool call: bash</b><span>stopped 1st</span></div></div>
+</div></div></div>
+<div class="box alive"><div class="row"><b>Background task: ticket 7</b><span>still working</span></div></div>
+</div>
+</figure>
+<p>Stop, which is <code>abort()</code> in code, works from the inside out, so each level can clean up before the one around it ends. <code>background: true</code> is the wall: work behind it outlives the run that started it. Put a quick search inside the run, and an hour of building behind the wall.</p>
+<h2 id="the-parts-you-can-swap">The parts you can swap<a class="rb-anchor" href="#the-parts-you-can-swap" aria-label="Link to this section">#</a></h2>
+<p>The machine above stays the same wherever it runs. These are the sockets around it.</p>
+<div class="rb-table" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Socket</th>
+<th>What fits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Storage</td>
+<td>SQLite, JSONL files, IndexedDB in a browser, a Cloudflare Durable Object, or your own database with the included test suite</td>
+</tr>
+<tr>
+<td>Model</td>
+<td>The providers of <code>pi-ai</code>, chosen per conversation</td>
+</tr>
+<tr>
+<td>Where tools run</td>
+<td>This machine, another one over SSH with <code>pi-env</code>, or a container you connect through <code>env</code></td>
+</tr>
+<tr>
+<td>Host</td>
+<td>A server that stays up, or one that sleeps and is woken by an alarm you set from <code>onWake</code></td>
+</tr>
+<tr>
+<td>Many tools</td>
+<td><code>tool_search</code> loads tools when they’re needed, and <strong>code mode</strong> lets the model write one script that calls them, so only the script’s output fills the context</td>
+</tr>
+<tr>
+<td>MCP servers</td>
+<td><code>pi-mcp</code> is a client, and you wrap its tools in an extension</td>
+</tr>
+</tbody>
+</table></div>
+<p>Long conversations need no brick of their own. Before the context is full, older messages are summarized, and the originals stay in storage.</p>
+<h2 id="system-1-an-agent-in-slack">System 1: an agent in Slack<a class="rb-anchor" href="#system-1-an-agent-in-slack" aria-label="Link to this section">#</a></h2>
+<p>Now the wiring. A mention comes in as new work and a button as an answer. The reply goes out as a task. Each Slack thread gets its own conversation, so two threads never block each other.</p>
+<figure class="ui-codec" data-numbers="true" style="--ui-codec-digits: 2"><figcaption class="ui-codec__head"><span class="ui-codec__label">slack-in.ts</span><button type="button" class="ui-codec__copy" aria-label="Copy code" title="Copy code"><svg class="ui-codec__copy-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8.5" height="8.5" rx="2"></rect><path d="M10.5 3.75v-.25A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9a1.5 1.5 0 0 0 1.5 1.5h.25"></path></svg><svg class="ui-codec__copy-done" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.4 6.6 11.3 12.5 4.9"></path></svg></button></figcaption><div class="ui-codec__scroll" tabindex="0" role="region" aria-label="slack-in.ts"><pre class="ui-codec__pre"><code class="ui-codec__code"><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">1</span><span class="ui-codec__text"><span class="ui-codec__t-kw">async</span> <span class="ui-codec__t-kw">function</span> <span class="ui-codec__t-fn">onMention</span>(event) {</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">2</span><span class="ui-codec__text">  <span class="ui-codec__t-kw">const</span> thread = <span class="ui-codec__t-str">`</span><span class="ui-codec__t-str">${</span>event.channel<span class="ui-codec__t-str">}</span><span class="ui-codec__t-str">/</span><span class="ui-codec__t-str">${</span>event.thread_ts ?? event.ts<span class="ui-codec__t-str">}</span><span class="ui-codec__t-str">`</span>;</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">3</span><span class="ui-codec__text">  <span class="ui-codec__t-com">// Finds this thread's conversation, or creates it. A few lines</span></span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">4</span><span class="ui-codec__text">  <span class="ui-codec__t-com">// with a document of your own: { thread → conversation id }.</span></span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">5</span><span class="ui-codec__text">  <span class="ui-codec__t-kw">const</span> chat = <span class="ui-codec__t-kw">await</span> <span class="ui-codec__t-fn">conversationFor</span>(thread);</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">6</span><span class="ui-codec__text"></span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">7</span><span class="ui-codec__text">  <span class="ui-codec__t-kw">await</span> chat.<span class="ui-codec__t-fn">submit</span>(</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">8</span><span class="ui-codec__text">    {</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">9</span><span class="ui-codec__text">      <span class="ui-codec__t-kw">type</span>: <span class="ui-codec__t-str">"input"</span>,</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">10</span><span class="ui-codec__text">      content: <span class="ui-codec__t-str">`</span><span class="ui-codec__t-str">${</span>event.user<span class="ui-codec__t-str">}</span><span class="ui-codec__t-str">: </span><span class="ui-codec__t-str">${</span>event.text<span class="ui-codec__t-str">}</span><span class="ui-codec__t-str">`</span>,</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">11</span><span class="ui-codec__text">      <span class="ui-codec__t-com">// Slack sends an event again when you answer late.</span></span></span><span class="ui-codec__line" data-marked="true"><span class="ui-codec__ln" aria-hidden="true">12</span><span class="ui-codec__text">      requestId: <span class="ui-codec__t-kw">event.event_id</span>,</span></span><span class="ui-codec__line" data-marked="true"><span class="ui-codec__ln" aria-hidden="true">13</span><span class="ui-codec__text">      whenBusy: <span class="ui-codec__t-str">"steer"</span>,</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">14</span><span class="ui-codec__text">    },</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">15</span><span class="ui-codec__text">    context,</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">16</span><span class="ui-codec__text">  );</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">17</span><span class="ui-codec__text">}</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">18</span><span class="ui-codec__text"></span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">19</span><span class="ui-codec__text"><span class="ui-codec__t-kw">const</span> onButton = ({ taskId, key }, allow) =&gt;</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">20</span><span class="ui-codec__text">  harness.<span class="ui-codec__t-fn">signal</span>(taskId, Approval, key, { allow }, context);</span></span></code></pre></div></figure>
+<p>Slack wants a reply <a href="https://docs.slack.dev/apis/events-api/">within three seconds</a> and otherwise sends the event again, up to three times. <code>submit()</code> returns as soon as the message is stored, so you can answer at once, and the <code>requestId</code> makes the repeats harmless.</p>
+<p>The permission is a <code>beforeTool</code> hook. It runs again each time the call wakes, so it reads like a list of cases: answered, too late, or not asked yet.</p>
+<figure class="ui-codec" data-numbers="true" style="--ui-codec-digits: 2"><figcaption class="ui-codec__head"><span class="ui-codec__label">approvals.ts</span><button type="button" class="ui-codec__copy" aria-label="Copy code" title="Copy code"><svg class="ui-codec__copy-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8.5" height="8.5" rx="2"></rect><path d="M10.5 3.75v-.25A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9a1.5 1.5 0 0 0 1.5 1.5h.25"></path></svg><svg class="ui-codec__copy-done" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.4 6.6 11.3 12.5 4.9"></path></svg></button></figcaption><div class="ui-codec__scroll" tabindex="0" role="region" aria-label="approvals.ts"><pre class="ui-codec__pre"><code class="ui-codec__code"><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">1</span><span class="ui-codec__text">beforeTool: <span class="ui-codec__t-kw">async</span> (call, api, ctx) =&gt; {</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">2</span><span class="ui-codec__text">  <span class="ui-codec__t-kw">if</span> (call.name !== <span class="ui-codec__t-str">"rollback"</span>) <span class="ui-codec__t-kw">return</span>;</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">3</span><span class="ui-codec__text"></span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">4</span><span class="ui-codec__text">  <span class="ui-codec__t-kw">const</span> answer = <span class="ui-codec__t-kw">await</span> api.<span class="ui-codec__t-fn">readSignal</span>(Approval, <span class="ui-codec__t-str">"ok"</span>, ctx);</span></span><span class="ui-codec__line" data-marked="true"><span class="ui-codec__ln" aria-hidden="true">5</span><span class="ui-codec__text">  <span class="ui-codec__t-kw">if</span> (answer?.kind === <span class="ui-codec__t-str">"value"</span>)</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">6</span><span class="ui-codec__text">    <span class="ui-codec__t-kw">return</span> answer.value.allow ? <span class="ui-codec__t-lit">undefined</span> : { block: <span class="ui-codec__t-str">"A person said no"</span> };</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">7</span><span class="ui-codec__text">  <span class="ui-codec__t-kw">if</span> (answer) <span class="ui-codec__t-kw">return</span> { block: <span class="ui-codec__t-str">"Nobody answered within a day"</span> };</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">8</span><span class="ui-codec__text"></span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">9</span><span class="ui-codec__text">  <span class="ui-codec__t-com">// The first deadline is kept, whatever wakes us later.</span></span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">10</span><span class="ui-codec__text">  <span class="ui-codec__t-kw">const</span> until = <span class="ui-codec__t-kw">await</span> api.<span class="ui-codec__t-fn">memo</span>(<span class="ui-codec__t-str">"app.until"</span>, api.<span class="ui-codec__t-fn">now</span>() + DAY, ctx);</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">11</span><span class="ui-codec__text">  <span class="ui-codec__t-kw">if</span> (!(<span class="ui-codec__t-kw">await</span> api.<span class="ui-codec__t-fn">memo</span>(<span class="ui-codec__t-str">"app.asked"</span>, ctx))) {</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">12</span><span class="ui-codec__text">    <span class="ui-codec__t-kw">await</span> slack.<span class="ui-codec__t-fn">askApproval</span>(call, { taskId: <span class="ui-codec__t-kw">api.taskId</span>, key: <span class="ui-codec__t-str">"ok"</span> });</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">13</span><span class="ui-codec__text">    <span class="ui-codec__t-kw">await</span> api.<span class="ui-codec__t-fn">memo</span>(<span class="ui-codec__t-str">"app.asked"</span>, <span class="ui-codec__t-lit">true</span>, ctx);</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">14</span><span class="ui-codec__text">  }</span></span><span class="ui-codec__line" data-marked="true"><span class="ui-codec__ln" aria-hidden="true">15</span><span class="ui-codec__text">  <span class="ui-codec__t-kw">return</span> { sleep: { signals: [Approval.<span class="ui-codec__t-fn">key</span>(<span class="ui-codec__t-str">"ok"</span>)], until } };</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">16</span><span class="ui-codec__text">},</span></span></code></pre></div></figure>
+<p>The button carries the task’s id and the key. That is the whole link between a click on Tuesday and a tool call from Monday. For the way out, an <code>afterRun</code> hook returns a small task that posts the answer in the thread.</p>
+<h2 id="system-2-a-software-factory">System 2: a software factory<a class="rb-anchor" href="#system-2-a-software-factory" aria-label="Link to this section">#</a></h2>
+<p>A factory isn’t a smarter agent. It’s a task of your own that hires several agents and moves a ticket between them. The order of the steps is ordinary code, so no model can talk its way past the tests.</p>
+<figure class="ui-codec" data-numbers="true" style="--ui-codec-digits: 2"><figcaption class="ui-codec__head"><span class="ui-codec__label">factory.ts</span><button type="button" class="ui-codec__copy" aria-label="Copy code" title="Copy code"><svg class="ui-codec__copy-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8.5" height="8.5" rx="2"></rect><path d="M10.5 3.75v-.25A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9a1.5 1.5 0 0 0 1.5 1.5h.25"></path></svg><svg class="ui-codec__copy-done" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.4 6.6 11.3 12.5 4.9"></path></svg></button></figcaption><div class="ui-codec__scroll" tabindex="0" role="region" aria-label="factory.ts"><pre class="ui-codec__pre"><code class="ui-codec__code"><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">1</span><span class="ui-codec__text"><span class="ui-codec__t-kw">const</span> BuildTicket = <span class="ui-codec__t-fn">defineTask</span>({</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">2</span><span class="ui-codec__text">  name: <span class="ui-codec__t-str">"factory.ticket"</span>,</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">3</span><span class="ui-codec__text">  version: <span class="ui-codec__t-kw">1</span>,</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">4</span><span class="ui-codec__text">  initial: () =&gt; ({ phase: <span class="ui-codec__t-str">"hire"</span> }),</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">5</span><span class="ui-codec__text">  phases: {</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">6</span><span class="ui-codec__text">    hire,   <span class="ui-codec__t-com">// one commit: planner, builder and reviewer, owned by this task</span></span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">7</span><span class="ui-codec__text">    plan,   <span class="ui-codec__t-com">// ask the planner, then sleep until a person says yes</span></span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">8</span><span class="ui-codec__text">    build: <span class="ui-codec__t-kw">async</span> (task, run, ctx) =&gt; {</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">9</span><span class="ui-codec__text">      <span class="ui-codec__t-kw">const</span> { crew, round, order } = task.state.checkpoint;</span></span><span class="ui-codec__line" data-marked="true"><span class="ui-codec__ln" aria-hidden="true">10</span><span class="ui-codec__text">      <span class="ui-codec__t-kw">await</span> <span class="ui-codec__t-fn">ask</span>(run, crew.builder, order, <span class="ui-codec__t-str">`</span><span class="ui-codec__t-str">build-</span><span class="ui-codec__t-str">${</span>round<span class="ui-codec__t-str">}</span><span class="ui-codec__t-str">`</span>, ctx);</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">11</span><span class="ui-codec__text">      <span class="ui-codec__t-kw">await</span> run.<span class="ui-codec__t-fn">commit</span>(() =&gt; ({</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">12</span><span class="ui-codec__text">        status: <span class="ui-codec__t-str">"running"</span>,</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">13</span><span class="ui-codec__text">        checkpoint: { phase: <span class="ui-codec__t-str">"check"</span>, crew, round },</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">14</span><span class="ui-codec__text">      }), ctx);</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">15</span><span class="ui-codec__text">    },</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">16</span><span class="ui-codec__text">    check: <span class="ui-codec__t-kw">async</span> (task, run, ctx) =&gt; {</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">17</span><span class="ui-codec__text">      <span class="ui-codec__t-kw">const</span> { crew, round } = task.state.checkpoint;</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">18</span><span class="ui-codec__text">      <span class="ui-codec__t-kw">const</span> tests = <span class="ui-codec__t-kw">await</span> <span class="ui-codec__t-fn">runTests</span>(task.input.id); <span class="ui-codec__t-com">// no model here</span></span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">19</span><span class="ui-codec__text">      <span class="ui-codec__t-kw">if</span> (!tests.ok &amp;&amp; round === <span class="ui-codec__t-num">3</span>) <span class="ui-codec__t-kw">return</span> <span class="ui-codec__t-fn">stop</span>(run, <span class="ui-codec__t-str">"Still red"</span>, ctx);</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">20</span><span class="ui-codec__text">      <span class="ui-codec__t-kw">await</span> run.<span class="ui-codec__t-fn">commit</span>(() =&gt; ({</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">21</span><span class="ui-codec__text">        status: <span class="ui-codec__t-str">"running"</span>,</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">22</span><span class="ui-codec__text">        checkpoint: <span class="ui-codec__t-kw">tests.ok</span></span></span><span class="ui-codec__line" data-marked="true"><span class="ui-codec__ln" aria-hidden="true">23</span><span class="ui-codec__text">          ? { phase: <span class="ui-codec__t-str">"review"</span>, crew, round }</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">24</span><span class="ui-codec__text">          : { phase: <span class="ui-codec__t-str">"build"</span>, crew, round: <span class="ui-codec__t-kw">round</span> + <span class="ui-codec__t-num">1</span>, order: <span class="ui-codec__t-kw">tests.output</span> },</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">25</span><span class="ui-codec__text">      }), ctx);</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">26</span><span class="ui-codec__text">    },</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">27</span><span class="ui-codec__text">    review, <span class="ui-codec__t-com">// OK: sleep until a person says ship. NO: build again</span></span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">28</span><span class="ui-codec__text">    ship,   <span class="ui-codec__t-com">// open the pull request</span></span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">29</span><span class="ui-codec__text">  },</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">30</span><span class="ui-codec__text">  abort,</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">31</span><span class="ui-codec__text">});</span></span></code></pre></div></figure>
+<p><code>ask()</code> submits to one of the agents and waits for its answer. Its request id is <code>build-1</code>, then <code>build-2</code>. After a crash the phase starts over, submits the same id, and finds the work already in progress instead of ordering it twice.</p>
+<p>Here is a real run, with the library’s scripted test model in place of a paid one, and the process killed in the middle of a file write. This is the trace, with time going down:</p>
+<figure data-figure="7" class="rb-fig" aria-label="Trace of a ticket through seven stations and four processes. Process 1 plans. A person approves. Process 2 starts to build and is killed. Process 3 finishes the build, the tests fail, it builds again, the tests pass and the review is fine. A person approves. Process 4 opens the pull request.">
+<style>@keyframes figure-7-begin { from { opacity: 0; } }@keyframes figure-7-unroll { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }[data-figure="7"] {
+.trace { display: grid; grid-template-columns: 44px repeat(7, minmax(0, 1fr)); grid-template-rows: 32px repeat(10, 32px); max-width: 560px; font-size: 12px; }
+.col { text-align: center; color: var(--aui-ink); font-weight: 500; }
+.lane { border-left: 1px solid var(--aui-border); justify-self: center; width: 1px; grid-row: 2 / 12; }
+.p { grid-column: 1; margin: 2px var(--space-12) 2px 0; border: 1px solid var(--aui-info); border-radius: var(--aui-radius-sm); background: var(--aui-info-soft); color: var(--aui-info); font-weight: 500; display: grid; place-items: center; animation: figure-7-begin 0.3s linear both; }
+
+.kill { border-bottom: 4px solid var(--aui-danger); }
+.run { grid-column: 2 / 9; grid-row: 2 / 12; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: repeat(10, 32px); position: relative; animation: figure-7-unroll 5s linear both; }
+.run svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.run polyline { fill: none; stroke: var(--aui-ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.dot { place-self: center; position: relative; width: 14px; height: 14px; border-radius: 50%; background: var(--aui-blue); }
+.human { background: var(--aui-amber); }
+.code { background: var(--aui-teal); border-radius: 2px; }
+.bad { background: var(--aui-red); }
+.dot span { position: absolute; left: 20px; top: -6px; white-space: nowrap; color: var(--aui-ink); font-size: 11px; line-height: 14px; }
+.legend { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-16); max-width: 560px; margin-top: var(--space-12); color: var(--aui-ink); font-size: 12px; }
+.legend i { display: inline-block; width: 10px; height: 10px; margin-right: var(--space-6); border-radius: 50%; background: var(--aui-blue); }
+.legend .h { background: var(--aui-amber); }
+.legend .c { background: var(--aui-teal); border-radius: 2px; }
+.legend .r { background: var(--aui-red); }
+
+}</style>
+<div class="trace">
+<div class="col" style="font-weight: 400; font-size: 11px; text-align: left;">Process</div><div class="col">Plan</div><div class="col">You</div><div class="col">Build</div><div class="col">Test</div><div class="col">Review</div><div class="col">You</div><div class="col">PR</div>
+<div class="p" style="grid-row: 2;">1</div><div class="p kill" style="grid-row: 4; animation-delay: 1s;">2</div><div class="p" style="grid-row: 5 / 10; animation-delay: 1.5s;">3</div><div class="p" style="grid-row: 11; animation-delay: 4.5s;">4</div>
+<div class="lane" style="grid-column: 2;"></div><div class="lane" style="grid-column: 3;"></div><div class="lane" style="grid-column: 4;"></div><div class="lane" style="grid-column: 5;"></div><div class="lane" style="grid-column: 6;"></div><div class="lane" style="grid-column: 7;"></div><div class="lane" style="grid-column: 8;"></div>
+<div class="run">
+<svg viewBox="0 0 7 10" preserveAspectRatio="none" aria-hidden="true"><polyline points="0.5,0.5 1.5,1.5 2.5,2.5 2.5,3.5 3.5,4.5 2.5,5.5 3.5,6.5 4.5,7.5 5.5,8.5 6.5,9.5"/></svg>
+<div class="dot" style="grid-area: 1 / 1;"></div>
+<div class="dot human" style="grid-area: 2 / 2;"><span>yes</span></div>
+<div class="dot bad" style="grid-area: 3 / 3;"><span>killed</span></div>
+<div class="dot" style="grid-area: 4 / 3;"></div>
+<div class="dot code bad" style="grid-area: 5 / 4;"><span>fails</span></div>
+<div class="dot" style="grid-area: 6 / 3;"></div>
+<div class="dot code" style="grid-area: 7 / 4;"><span>passes</span></div>
+<div class="dot" style="grid-area: 8 / 5;"><span>ok</span></div>
+<div class="dot human" style="grid-area: 9 / 6;"><span>yes</span></div>
+<div class="dot code" style="grid-area: 10 / 7;"></div>
+</div>
+</div>
+<div class="legend"><span><i></i>A model works</span><span><i class="h"></i>A person decides</span><span><i class="c"></i>Plain code</span><span><i class="r"></i>Something went wrong</span></div>
+</figure>
+<p>Process 3 never planned. It read the plan from the file and told the builder its write had been interrupted. The tests found the missing change and sent the ticket back once. In both rows where a person decides, the process column is empty: a ticket can wait a whole weekend for you without holding one.</p>
+<p>Each role is a few lines of settings. Give the reviewer another model, only a read tool and the same folder. To run ten tickets at once, start ten of these tasks, each in its own git worktree.</p>
+<h2 id="more-systems-the-same-three-questions">More systems, the same three questions<a class="rb-anchor" href="#more-systems-the-same-three-questions" aria-label="Link to this section">#</a></h2>
+<p>What wakes it, who does the work, where does the result go? Answer those and you have the design. The first four exist and their code is public. The last three are ideas.</p>
+<div class="rb-table" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>System</th>
+<th>Wakes on</th>
+<th>Inside</th>
+<th>Result goes to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/bubbleptr/dureview">PR reviewer</a></td>
+<td>A comment on GitHub</td>
+<td>One task: prepare, review, post</td>
+<td>Inline comments and a check</td>
+</tr>
+<tr>
+<td><a href="https://github.com/disler/pi-durable-news-agent">News agent</a></td>
+<td>A clock</td>
+<td>A cheap judge, then research subagents</td>
+<td>A page of ranked cards</td>
+</tr>
+<tr>
+<td><a href="https://github.com/smixs/pi-durable-telegram">Telegram assistant</a></td>
+<td>Messages, reminders</td>
+<td>One conversation per topic</td>
+<td>The chat</td>
+</tr>
+<tr>
+<td><a href="https://github.com/earendil-works/pi-durable-cloudflare">Shared web chat</a></td>
+<td>Any browser</td>
+<td>One Durable Object per session</td>
+<td>Every open browser</td>
+</tr>
+<tr>
+<td>On-call helper</td>
+<td>An alert</td>
+<td>Reads freely, asks before a restart</td>
+<td>The incident channel</td>
+</tr>
+<tr>
+<td>Support desk</td>
+<td>A new email</td>
+<td>Writes a draft, <code>onYield</code> checks it</td>
+<td>A person, to send</td>
+</tr>
+<tr>
+<td>Large migration</td>
+<td>A list of files</td>
+<td>One child task per file</td>
+<td>One pull request each</td>
+</tr>
+</tbody>
+</table></div>
+<p>The clock needs the least code. This task asks the same question every morning, forever:</p>
+<figure class="ui-codec" data-numbers="true" style="--ui-codec-digits: 2"><figcaption class="ui-codec__head"><span class="ui-codec__label">morning.ts</span><button type="button" class="ui-codec__copy" aria-label="Copy code" title="Copy code"><svg class="ui-codec__copy-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8.5" height="8.5" rx="2"></rect><path d="M10.5 3.75v-.25A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9a1.5 1.5 0 0 0 1.5 1.5h.25"></path></svg><svg class="ui-codec__copy-done" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.4 6.6 11.3 12.5 4.9"></path></svg></button></figcaption><div class="ui-codec__scroll" tabindex="0" role="region" aria-label="morning.ts"><pre class="ui-codec__pre"><code class="ui-codec__code"><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">1</span><span class="ui-codec__text">phases: {</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">2</span><span class="ui-codec__text">  wait: (_task, run, ctx) =&gt;</span></span><span class="ui-codec__line" data-marked="true"><span class="ui-codec__ln" aria-hidden="true">3</span><span class="ui-codec__text">    run.<span class="ui-codec__t-fn">sleepUntil</span>(<span class="ui-codec__t-fn">next7am</span>(run.<span class="ui-codec__t-fn">now</span>()), { phase: <span class="ui-codec__t-str">"ask"</span> }, ctx),</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">4</span><span class="ui-codec__text">  ask: <span class="ui-codec__t-kw">async</span> (_task, run, ctx) =&gt; {</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">5</span><span class="ui-codec__text">    <span class="ui-codec__t-kw">const</span> chat = (<span class="ui-codec__t-kw">await</span> run.<span class="ui-codec__t-fn">conversation</span>(run.conversationId, ctx))!;</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">6</span><span class="ui-codec__text">    <span class="ui-codec__t-kw">await</span> run.<span class="ui-codec__t-fn">commit</span>(<span class="ui-codec__t-kw">async</span> (tx) =&gt; {</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">7</span><span class="ui-codec__text">      <span class="ui-codec__t-kw">await</span> chat.<span class="ui-codec__t-fn">admit</span>(tx, { <span class="ui-codec__t-kw">type</span>: <span class="ui-codec__t-str">"input"</span>, content: <span class="ui-codec__t-str">"What matters today?"</span> });</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">8</span><span class="ui-codec__text">      <span class="ui-codec__t-kw">return</span> { status: <span class="ui-codec__t-str">"running"</span>, checkpoint: { phase: <span class="ui-codec__t-str">"wait"</span> } };</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">9</span><span class="ui-codec__text">    }, ctx);</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">10</span><span class="ui-codec__text">  },</span></span><span class="ui-codec__line"><span class="ui-codec__ln" aria-hidden="true">11</span><span class="ui-codec__text">},</span></span></code></pre></div></figure>
+<p>The question and the next checkpoint are saved together, so a crash can’t ask twice or skip a day. If the machine was off for five days, it asks once when it’s back, not five times.</p>
+<h2 id="what-it-leaves-to-you">What it leaves to you<a class="rb-anchor" href="#what-it-leaves-to-you" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong>Stability:</strong> the package is marked experimental and its API changes without notice. Pin the version. Everything here ran on 1.12.0.</li>
+<li><strong>Scale:</strong> one process writes a storage at a time. Grow by giving each team or customer its own storage.</li>
+<li><strong>Identity:</strong> nothing checks who sends a message or a signal. Verify Slack’s signature, and whether the person who clicked Allow may allow it.</li>
+<li><strong>Safety:</strong> with <code>NodeExecutionEnv</code>, <code>bash</code> has the same rights as your server. Use a container or another machine for code you don’t trust.</li>
+<li><strong>Spending:</strong> <code>maxTurns</code> limits one run. Loops you build yourself, like the three rounds above, need their own limit.</li>
+<li><strong>Alarms:</strong> once you pass <code>onWake</code>, the harness sets no timers, and a forgotten alarm means a retry that never comes. On a normal server, leave it out.</li>
+</ul>
+<h2 id="which-brick-for-which-need">Which brick for which need<a class="rb-anchor" href="#which-brick-for-which-need" aria-label="Link to this section">#</a></h2>
+<div class="rb-table" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>You want</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>To survive a restart</td>
+<td>SQLite storage and <code>resume()</code></td>
+</tr>
+<tr>
+<td>The same message to count once</td>
+<td><code>requestId</code></td>
+</tr>
+<tr>
+<td>A person to approve something</td>
+<td><code>beforeTool</code> with a signal</td>
+</tr>
+<tr>
+<td>To wait for CI or a slow job</td>
+<td>A tool that returns a sleep</td>
+</tr>
+<tr>
+<td>Something at a given time</td>
+<td><code>sleepUntil()</code> in a task</td>
+</tr>
+<tr>
+<td>A second opinion on answers</td>
+<td><code>onYield</code> with a review task</td>
+</tr>
+<tr>
+<td>Tests or delivery after the answer</td>
+<td><code>afterRun</code> with a task</td>
+</tr>
+<tr>
+<td>A fixed order of steps</td>
+<td>Your own task with phases</td>
+</tr>
+<tr>
+<td>A subagent</td>
+<td>A conversation owned by a tool call</td>
+</tr>
+<tr>
+<td>To remember your own facts</td>
+<td><code>defineDoc()</code>, saved together with messages</td>
+</tr>
+<tr>
+<td>A live screen for several people</td>
+<td><code>watch()</code></td>
+</tr>
+<tr>
+<td>To try another path</td>
+<td><code>fork()</code></td>
+</tr>
+<tr>
+<td>To know the cost</td>
+<td><code>harness.usage()</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Start with the first line. Open a SQLite file, send a message, kill the process while the model answers, and start it again. Then add one tool and one <code>beforeTool</code> gate, and only after that a task of your own. The package has <a href="https://github.com/earendil-works/pi/tree/main/packages/durable/test/examples">49 small examples</a>, and numbers 12, 39, 44 and 32 follow that path.</p>
+
+</div>
+</article>
+<nav class="rb-next" aria-label="More articles">
+</nav>
+</main>
+</div>
+<footer class="rb-foot">
+<div class="rb-foot__row"><span>Runebook by sudomagus.</span><a class="ui-buttonc" data-variant="ghost" data-size="sm" href="#top"><span class="ui-buttonc__label">Back to top</span></a></div>
+</footer>
+<dialog class="rb-search" aria-label="Search articles" data-index="/Runebook/assets/search.fc59880d1e.json">
+<div class="rb-search__card ui-cmc">
+<div class="ui-cmc__card">
+<label class="ui-cmc__search">
+<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7.25" cy="7.25" r="4.75"></circle><path d="m13.5 13.5-2.9-2.9"></path></svg>
+<input placeholder="Search articles and topics" aria-label="Search articles and topics" role="combobox" aria-expanded="true" aria-controls="rb-results" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="go" autofocus>
+<kbd class="ui-cmc__enter" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M12.5 4v3a2 2 0 0 1-2 2h-7M6 6.5 3.5 9 6 11.5"></path></svg></kbd>
+</label>
+<div id="rb-results" class="ui-cmc__list" role="listbox" aria-label="Results"></div>
+<div class="ui-cmc__foot"><span class="ui-cmc__tip"><kbd>↑</kbd><kbd>↓</kbd> to move</span><form method="dialog" class="ui-cmc__foot-right"><button class="rb-search__close"><kbd>Esc</kbd> to close</button></form></div>
+</div>
+</div>
+</dialog></body>
+</html>

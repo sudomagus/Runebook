@@ -1,0 +1,43 @@
+{% from "_icons.html" import icon %}
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ site.title }}{% endblock %}</title>
+<meta name="description" content="{% block description %}{{ site.tagline }}{% endblock %}">
+<meta name="author" content="{{ site.author }}">
+<meta name="color-scheme" content="light dark">
+<meta property="og:site_name" content="{{ site.title }}">
+<meta property="og:title" content="{{ self.title() }}">
+<meta property="og:description" content="{{ self.description() }}">
+{% block head %}{% endblock %}
+<link rel="icon" href="{{ icon_url }}" type="image/svg+xml">
+<link rel="preload" href="{{ font_url }}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ css_url }}">
+{% block styles %}{% endblock %}
+<script>{{ theme_js }}</script>
+<script src="{{ site_js }}" defer></script>
+{% block scripts %}{% endblock %}
+<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"{{ base }}*"},"eagerness":"moderate"}]}</script>
+</head>
+<body class="rb" {% block body_attributes %}{% endblock %}>
+<a class="rb-skip" href="#main">Skip to content</a>
+<header class="rb-head">
+<div class="rb-head__row">
+<a class="rb-logo" href="{{ base }}" aria-label="{{ site.author }}, all articles">{% include "_logo.html" %}</a>
+{% block crumbs %}{% endblock %}
+<div class="rb-head__tools">
+<button type="button" class="ui-buttonc" data-variant="secondary" data-size="md" data-icon-left="true" data-search-open aria-label="Search articles" aria-keyshortcuts="/ Control+K Meta+K"><span class="ui-buttonc__icon" aria-hidden="true">{{ icon('search') }}</span><span class="ui-buttonc__label">Search</span></button>
+<button type="button" class="ui-icbc" data-variant="ghost" data-size="md" data-theme-toggle aria-label="Switch between light and dark mode" title="Switch between light and dark mode"><span class="ui-icbc__icon rb-when-light" aria-hidden="true">{{ icon('moon') }}</span><span class="ui-icbc__icon rb-when-dark" aria-hidden="true">{{ icon('sun') }}</span></button>
+</div>
+</div>
+</header>
+{% block content %}{% endblock %}
+<footer class="rb-foot">
+<div class="rb-foot__row"><span>{{ site.title }} by {{ site.author }}.</span><a class="ui-buttonc" data-variant="ghost" data-size="sm" href="#top"><span class="ui-buttonc__label">Back to top</span></a></div>
+</footer>
+{% include "_search.html" %}
+{% block end %}{% endblock %}
+</body>
+</html>

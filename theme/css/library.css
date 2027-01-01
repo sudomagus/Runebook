@@ -1,0 +1,115 @@
+/* The home page. The header and the top take the color of the open topic. */
+[data-view="library"] .rb-head { border-bottom-color: transparent; background: var(--ground); transition: background-color var(--duration-slow) var(--aui-ease); }
+[data-view="library"] .rb-head .ui-icbc { --ui-icbc-ink: var(--on); --ui-icbc-wash: color-mix(in srgb, var(--on) 12%, transparent); color: var(--on); }
+[data-view="library"] .rb-head .ui-buttonc {
+  --ui-btnc-surface: color-mix(in srgb, var(--on) 12%, transparent); --ui-btnc-title: var(--on); --ui-btnc-icon: var(--on);
+  --ui-btnc-shadow: none; --ui-btnc-shadow-hover: inset 0 0 0 1px color-mix(in srgb, var(--on) 40%, transparent);
+}
+
+/* The name fills the page and the mascot stands on its two o's. */
+.rb-mast { background: var(--ground); color: var(--on); transition: background-color var(--duration-slow) var(--aui-ease), color var(--duration-slow) var(--aui-ease); }
+.rb-mast__in { position: relative; max-width: 1280px; margin: 0 auto; padding: 0 32px; }
+.rb-mast__text { position: absolute; top: 40px; left: 32px; width: 48%; font-size: 24px; line-height: 32px; font-weight: 500; letter-spacing: -0.016em; text-wrap: balance; }
+.rb-mast__word { padding-top: 21.5%; }
+.rb-mast__word svg { display: block; width: 100%; height: auto; }
+/* Width, side and lift are shares of the word's own width, so his feet stay on the letters at every size. */
+.rb-mast__mascot { position: absolute; inset: auto 32px 0; padding: 0 8.3% 8.3% 58.7%; pointer-events: none; }
+
+.rb-mascot { display: block; width: 100%; height: auto; contain: paint; }
+.rb-mascot [data-ink="shadow"] { fill: transparent; }
+.rb-mascot [data-ink="blue"] { fill: #3b84f5; }
+.rb-mascot [data-ink="navy"] { fill: var(--rb-navy); }
+.rb-mascot [data-ink="red"] { fill: #e93423; }
+.rb-mascot [data-ink="white"] { fill: #ffffff; }
+.rb-mascot [data-ink="black"] { fill: #000000; }
+.rb-mascot [data-ink="paper"] { fill: #ededee; }
+.rb-mascot [data-ink="mid"] { fill: #8b8f9c; }
+.rb-mascot [data-ink="green"] { fill: #34c77b; }
+.rb-mascot [data-ink="alert"] { fill: #ff6b57; }
+.rb-mascot [data-ink="ink"] { fill: var(--rb-logo); }
+.rb-mascot [data-ink="drop"] { fill: #7cc0ff; }
+.rb-mascot [data-ink="spark"] { fill: #e93423; }
+[data-theme="dark"] .rb-mascot [data-ink="spark"] { fill: #ffc93c; }
+
+/* Filters */
+.rb-home { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 32px 64px; }
+.rb-home__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-12); padding: 20px 0; }
+.rb-topics { --ui-tglc-text: var(--rb-quiet); flex-wrap: wrap; }
+.rb-kinds { --ui-segc-text: var(--rb-quiet); }
+.rb-dot { position: relative; flex: none; width: 10px; height: 10px; background: var(--ground); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1); }
+[data-theme="dark"] .rb-dot { background: var(--on); }
+.rb-topics__count { position: relative; font-variant-numeric: tabular-nums; }
+/* Where the topics and the toggle don't fit side by side, the topics fold into one select. */
+.rb-pick.ui-selc { display: none; position: relative; flex: 1 1 0; max-width: 220px; --fs: 13px; }
+.rb-pick .ui-selc__trigger { font-weight: 500; }
+.rb-pick .ui-selc__list { position: absolute; top: calc(100% + 6px); left: 0; z-index: 4; width: max(100%, 208px); }
+.rb-pick .ui-selc__option[aria-selected="false"] .ui-selc__check { visibility: hidden; }
+.rb-pick .rb-topics__count { color: var(--rb-quiet); }
+.rb-home .ui-estc { margin: 32px auto; }
+
+/* Tiles: the title at the head, the summary at the foot. library.js gives each one its size. */
+.rb-tiles { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; padding: 0; list-style: none; }
+.rb-tile { position: relative; display: flex; flex-direction: column; grid-column: span 4; min-height: 320px; padding: 24px; border-radius: 14px; background: var(--ground); color: var(--on); overflow-wrap: break-word; }
+.rb-tile__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); font-size: 12px; line-height: 20px; font-variant-numeric: tabular-nums; }
+.rb-tile .ui-bdgc { --bg: var(--on); --fg: var(--ground); }
+.rb-tile__title { margin-top: 14px; font-size: 34px; line-height: 38px; font-weight: 500; letter-spacing: -0.028em; text-wrap: balance; }
+.rb-tile__title a::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.rb-tile:hover .rb-tile__title a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.14em; }
+.rb-tile__title a:focus-visible { outline: none; }
+.rb-tile__title a:focus-visible::after { border-radius: 14px; outline: 3px solid currentColor; outline-offset: -6px; }
+.rb-tile__by { margin-top: 6px; font-size: 14px; line-height: 20px; }
+.rb-tile__sum { margin-top: auto; padding-top: 28px; font-size: 16px; line-height: 24px; text-wrap: balance; }
+
+.rb-tile[data-size="large"] { grid-column: span 8; }
+.rb-tile[data-size="large"] .rb-tile__title { font-size: 72px; line-height: 74px; letter-spacing: -0.04em; }
+.rb-tile[data-size="large"] .rb-tile__sum { max-width: 560px; font-size: 18px; line-height: 27px; }
+.rb-tile[data-size="half"] { grid-column: span 6; }
+.rb-tile[data-size="half"] .rb-tile__title { font-size: 44px; line-height: 48px; letter-spacing: -0.034em; }
+.rb-tile[data-size="wide"] { grid-column: 1 / -1; min-height: 260px; }
+.rb-tile[data-size="wide"] .rb-tile__title { font-size: 60px; line-height: 63px; letter-spacing: -0.038em; }
+
+/* Reposts are outlined where the author's own articles are filled. */
+.rb-tile[data-kind="repost"] { --edge: var(--ground); padding: 20px; border: 4px solid var(--edge); background: var(--rb-page); color: var(--aui-ink); }
+[data-theme="dark"] .rb-tile[data-kind="repost"] { --edge: color-mix(in srgb, var(--on) 62%, #000); }
+.rb-tile[data-kind="repost"] :is(.rb-tile__meta, .rb-tile__by) { color: var(--rb-quiet); }
+.rb-tile[data-kind="repost"] .ui-bdgc { --bg: var(--ground); --fg: var(--on); }
+.rb-tile[data-kind="repost"] .rb-repost { --bg: transparent; --fg: var(--aui-ink); box-shadow: inset 0 0 0 1px var(--aui-border-strong); }
+
+@media (max-width: 1099px) {
+  .rb-tile[data-size="large"], .rb-tile[data-size="tall"] { grid-column: 1 / -1; }
+  .rb-tile[data-size="tall"] { min-height: 260px; }
+  .rb-tile[data-size="small"] { grid-column: span 6; }
+  /* Three in a row become two, so the last one of an odd row takes the whole width. */
+  .rb-tile[data-size="small"][data-odd] { grid-column: 1 / -1; }
+}
+@media (max-width: 960px) {
+  .rb-home__bar { flex-wrap: nowrap; }
+  .rb-topics.ui-tglc { display: none; }
+  .rb-pick.ui-selc { display: flex; --h: 36px; }
+  .rb-kinds.ui-segc[data-variant="tray"][data-size] { flex: none; --ui-segc-h: 36px; }
+}
+@media (max-width: 960px) and (pointer: coarse) {
+  .rb-pick.ui-selc { --h: 44px; }
+  .rb-kinds.ui-segc[data-variant="tray"][data-size] { --ui-segc-h: 44px; }
+}
+@media (max-width: 860px) {
+  .rb-mast__in { padding: 0 16px; }
+  .rb-mast__text { position: static; width: auto; padding-top: 20px; font-size: 20px; line-height: 27px; }
+  .rb-mast__mascot { right: 16px; left: 16px; }
+  .rb-home { padding: 0 16px 48px; }
+  .rb-home__bar { padding: 16px 0; }
+  .rb-tiles { gap: 12px; }
+  .rb-tile[data-size="large"] .rb-tile__title { font-size: 56px; line-height: 59px; }
+}
+@media (max-width: 700px) {
+  .rb-mast__mascot { display: none; }
+  .rb-mast__word { padding-top: 32px; }
+  .rb-tiles > .rb-tile[data-size] { grid-column: 1 / -1; min-height: 0; padding: 20px; }
+  .rb-tiles > .rb-tile[data-size][data-kind="repost"] { padding: 16px; }
+  .rb-tiles > .rb-tile[data-size] .rb-tile__title { font-size: 28px; line-height: 33px; letter-spacing: -0.028em; }
+  .rb-tiles > .rb-tile[data-size] .rb-tile__sum { font-size: 16px; line-height: 24px; }
+}
+@media (max-width: 359px) {
+  .rb-pick .ui-selc__trigger .rb-dot { display: none; }
+  .rb-kinds.ui-segc[data-variant="tray"][data-size] { --ui-segc-px: 7px; }
+}

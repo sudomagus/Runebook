@@ -1,0 +1,14 @@
+/* The search dialog, above everything else. */
+.rb-search { width: 100%; max-width: 600px; margin: 88px auto 0; padding: 0; border: 0; background: none; color: inherit; overflow: visible; font-size: 13px; line-height: 20px; }
+.rb-search::backdrop { background: rgba(255, 255, 255, 0.72); }
+[data-theme="dark"] .rb-search::backdrop { background: rgba(0, 0, 0, 0.56); }
+.rb-search[open] .rb-search__card { animation: rb-rise var(--duration-standard) var(--aui-ease); }
+.rb-search__none { padding: 28px 16px 32px; text-align: center; color: var(--rb-quiet); overflow-wrap: anywhere; }
+.rb-search__close { padding: 0; border: 0; background: none; cursor: pointer; }
+.rb-search__card .ui-cmc__item { width: 100%; }
+.rb-search .ui-cmc__list { overscroll-behavior: contain; }
+@keyframes rb-rise { from { opacity: 0; transform: translateY(4px); } }
+
+@media (max-width: 860px) {
+  .rb-search { max-width: calc(100% - 16px); margin-top: 12px; }
+}

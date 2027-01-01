@@ -1,0 +1,14 @@
+{# The results are filled in by site.js from the search index, which loads on first use. #}
+<dialog class="rb-search" aria-label="Search articles" data-index="{{ search_url }}">
+<div class="rb-search__card ui-cmc">
+<div class="ui-cmc__card">
+<label class="ui-cmc__search">
+<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7.25" cy="7.25" r="4.75"></circle><path d="m13.5 13.5-2.9-2.9"></path></svg>
+<input placeholder="Search articles and topics" aria-label="Search articles and topics" role="combobox" aria-expanded="true" aria-controls="rb-results" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="go" autofocus>
+<kbd class="ui-cmc__enter" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M12.5 4v3a2 2 0 0 1-2 2h-7M6 6.5 3.5 9 6 11.5"></path></svg></kbd>
+</label>
+<div id="rb-results" class="ui-cmc__list" role="listbox" aria-label="Results"></div>
+<div class="ui-cmc__foot"><span class="ui-cmc__tip"><kbd>↑</kbd><kbd>↓</kbd> to move</span><form method="dialog" class="ui-cmc__foot-right"><button class="rb-search__close"><kbd>Esc</kbd> to close</button></form></div>
+</div>
+</div>
+</dialog>

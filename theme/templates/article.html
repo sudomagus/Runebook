@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_article_meta.html" import meta %}
+{% set repost = article.repost %}
+{% set has_toc = headings | length > 1 %}
+
+{% block title %}{{ article.title }} · {{ site.title }}{% endblock %}
+{% block description %}{{ article.description }}{% endblock %}
+
+{% block head %}
+<link rel="canonical" href="{{ site.url.rstrip('/') }}/articles/{{ article.slug }}/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="{{ site.url.rstrip('/') }}/articles/{{ article.slug }}/">
+<meta property="article:published_time" content="{{ article.date }}">
+{% endblock %}
+
+{% block styles %}
+{% for url in component_css %}
+<link rel="stylesheet" href="{{ url }}">
+{% endfor %}
+{% endblock %}
+
+{% block scripts %}<script src="{{ article_js }}" type="module"></script>{% endblock %}
+{% block body_attributes %}data-view="article"{% endblock %}
+
+{% block crumbs %}
+<span class="rb-head__sep" aria-hidden="true"></span>
+<nav aria-label="Breadcrumb" class="ui-bcrc rb-head__crumbs">
+<ol class="ui-bcrc__list">
+<li class="ui-bcrc__item"><a class="ui-bcrc__link" href="{{ base }}"><span class="ui-bcrc__label">{{ site.title }}</span></a></li>
+<li class="ui-bcrc__sep" role="presentation" aria-hidden="true">/</li>
+<li class="ui-bcrc__item rb-crumb-topic"><a class="ui-bcrc__link" href="{{ base }}?topic={{ article.topic.id }}"><span class="ui-bcrc__label">{{ article.topic.name }}</span></a></li>
+</ol>
+</nav>
+{% endblock %}
+
+{% macro contents() %}
+<ol>
+{% for heading in headings %}
+<li><a class="rb-jump" href="#{{ heading.id }}">{{ heading.text }}</a></li>
+{% endfor %}
+</ol>
+{% endmacro %}
+
+{% block content %}
+<div class="rb-shell">
+<div class="rb-side">
+{% if has_toc %}
+<nav class="rb-toc" aria-label="In this article">
+<p class="rb-toc__label">In this article</p>
+{{ contents() }}
+</nav>
+{% endif %}
+</div>
+<main class="rb-main" id="main">
+<article>
+<p class="rb-meta">{{ meta(article, 'sm', tones=true) }}</p>
+<h1 class="rb-article__title">{{ article.title }}</h1>
+<p class="rb-article__lead">{{ article.description }}</p>
+{% if repost %}
+<div class="ui-crdc rb-source"><div class="ui-crdc__titles"><p class="ui-crdc__title">Written by {{ repost.byline }}</p><p class="ui-crdc__desc">{{ repost.source }}, {{ repost.published | long_date }}{% if article.reading_time %} · {{ article.reading_time }} min read{% endif %}</p></div><a class="ui-buttonc" data-variant="primary" data-size="lg" data-icon-right="true" href="{{ repost.url }}" target="_blank" rel="noopener"><span class="ui-buttonc__label">Read the original</span><span class="ui-buttonc__icon" aria-hidden="true">{{ icon('external') }}</span></a></div>
+{% endif %}
+{% if has_toc %}
+<details class="rb-inline-toc">
+<summary>In this article{{ icon('chevron') }}</summary>
+{{ contents() }}
+</details>
+{% endif %}
+<div class="rb-prose">
+{{ body }}
+</div>
+</article>
+<nav class="rb-next" aria-label="More articles">
+{% for neighbor in neighbors %}
+<div class="ui-crdc" data-interactive="true">
+<span class="rb-next__dir">{{ neighbor.label }}</span>
+<div class="ui-crdc__titles"><h2 class="ui-crdc__title"><a href="{{ article_url(neighbor.article) }}">{{ neighbor.article.title }}</a></h2><p class="ui-crdc__desc">{{ neighbor.article.topic.name }} · {% if neighbor.article.repost %}Repost from {{ neighbor.article.repost.source }}{% else %}{{ neighbor.article.reading_time }} min read{% endif %}</p></div>
+</div>
+{% endfor %}
+</nav>
+</main>
+</div>
+{% endblock %}

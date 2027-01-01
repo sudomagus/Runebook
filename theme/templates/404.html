@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Page not found · {{ site.title }}{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block body_attributes %}data-view="missing"{% endblock %}
+{% block content %}
+<main class="rb-missing" id="main">
+<div class="ui-estc"><h1 class="ui-estc__title">This page doesn’t exist</h1><p class="ui-estc__text">The link may be old, or the address has a typo.</p><div class="ui-estc__action"><a class="ui-buttonc" data-variant="secondary" data-size="md" href="{{ base }}"><span class="ui-buttonc__label">Show all articles</span></a></div></div>
+</main>
+{% endblock %}

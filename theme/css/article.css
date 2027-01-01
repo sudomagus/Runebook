@@ -1,0 +1,103 @@
+/* An article: contents at the left, text centered on the page. */
+.rb-shell { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 640px) minmax(0, 1fr); column-gap: 40px; width: 100%; max-width: 1280px; margin: 0 auto; padding: 56px 32px 96px; }
+.rb-side { min-width: 0; max-width: 176px; }
+.rb-main { grid-column: 2; min-width: 0; }
+
+.rb-toc { position: sticky; top: 88px; max-height: calc(100vh - 112px); overflow-y: auto; margin: -4px -8px; padding: 4px 8px; }
+.rb-toc__label { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--rb-quiet); }
+.rb-toc ol { display: grid; gap: 2px; margin-top: 8px; padding: 0; list-style: none; }
+.rb-toc .rb-jump { display: block; margin: 0 -8px; padding: 4px 8px; border-radius: 6px; color: var(--rb-quiet); transition: background-color var(--duration-instant) var(--aui-ease); }
+.rb-toc .rb-jump:hover { color: var(--aui-ink); background: var(--aui-subtle); }
+.rb-toc .rb-jump[aria-current] { color: var(--aui-ink); font-weight: 500; background: var(--aui-subtle); }
+.rb-jump:focus-visible { outline-offset: var(--focus-offset-inside); }
+.rb-inline-toc { display: none; }
+
+.rb-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); font-size: 12px; line-height: 16px; color: var(--rb-quiet); font-variant-numeric: tabular-nums; }
+.rb-article__title { margin-top: 16px; font-size: 42px; line-height: 48px; font-weight: 500; letter-spacing: -0.028em; text-wrap: balance; overflow-wrap: break-word; }
+.rb-article__lead { margin-top: 16px; font-size: 19px; line-height: 30px; color: var(--rb-quiet); text-wrap: pretty; }
+.rb-source.ui-crdc { display: flex; flex-flow: row wrap; align-items: center; justify-content: space-between; gap: var(--space-12) var(--space-24); margin-top: 28px; }
+.rb-source .ui-crdc__title { font-size: 15px; line-height: 22px; }
+
+/* Reading type: AUI stops at interface sizes, so long text gets its own step in the same family. */
+.rb-prose { margin-top: 40px; font-size: 17px; line-height: 29px; overflow-wrap: break-word; }
+.rb-prose > * + * { margin-top: 20px; }
+.rb-prose > h2 { margin-top: 48px; font-size: 24px; line-height: 32px; font-weight: 500; letter-spacing: -0.016em; scroll-margin-top: 88px; text-wrap: balance; }
+.rb-prose > h3 { margin-top: 36px; font-size: 19px; line-height: 28px; font-weight: 500; letter-spacing: -0.01em; scroll-margin-top: 88px; text-wrap: balance; }
+.rb-prose > :is(h2, h3) + * { margin-top: 12px; }
+.rb-prose > :first-child { margin-top: 0; }
+.rb-prose :is(ul, ol):not(figure *) { display: grid; gap: 10px; padding-left: 24px; }
+.rb-prose li:not(figure *) > * + * { margin-top: 10px; }
+.rb-prose > * > li::marker { color: var(--rb-quiet); font-variant-numeric: tabular-nums; }
+.rb-prose strong { font-weight: 500; }
+.rb-prose > p { text-wrap: pretty; }
+.rb-prose a:not(figure *, .rb-anchor) { text-decoration: underline; text-decoration-color: var(--aui-border-strong); text-decoration-thickness: 1.5px; text-underline-offset: 0.18em; transition: text-decoration-color var(--duration-instant) var(--aui-ease); }
+.rb-prose a:not(figure *, .rb-anchor):hover { text-decoration-color: currentColor; }
+.rb-prose code:not(figure *) { padding: 1px 5px; border-radius: var(--aui-radius-sm); background: var(--aui-subtle); box-shadow: inset 0 0 0 0.5px var(--aui-border-strong); font-family: var(--font-mono); font-size: 0.86em; }
+.rb-prose > blockquote { margin-inline: 0; padding-left: 20px; border-left: 2px solid var(--aui-border-strong); color: var(--rb-quiet); }
+.rb-prose > hr { height: 1px; margin-block: 40px; border: 0; background: var(--aui-border); }
+.rb-prose img { display: block; max-width: 100%; height: auto; border-radius: var(--aui-radius-lg); }
+.rb-anchor { margin-left: 8px; color: var(--aui-placeholder); font-weight: 400; opacity: 0; transition: opacity var(--duration-instant) var(--aui-ease); }
+:is(h2, h3):hover > .rb-anchor, .rb-anchor:focus-visible { opacity: 1; }
+
+.rb-table { overflow-x: auto; margin-block: 28px; border-radius: var(--aui-radius-lg); background: var(--aui-surface); box-shadow: var(--aui-shadow-card); }
+.rb-table table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 21px; font-variant-numeric: tabular-nums; }
+.rb-table :is(th, td) { min-width: 112px; padding: 10px 16px; text-align: start; vertical-align: top; }
+.rb-table th { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--rb-quiet); }
+.rb-table td { border-top: 1px solid var(--aui-border); }
+
+/* Figures. The visual is centered and never wider than the text, the caption starts at the margin. */
+.rb-prose > figure { margin-block: 32px; }
+.rb-prose > .ui-codec { margin-block: 28px; }
+.rb-fig { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; font-size: 13px; line-height: 20px; overflow-wrap: normal; }
+.rb-fig > :not(figcaption, style, span) { width: 100%; }
+.rb-fig svg { max-width: 100%; }
+.rb-fig figcaption { justify-self: start; margin-top: 12px; color: var(--rb-quiet); }
+/* Movement waits until the reader gets there. article.js marks the figures that came into view. */
+@media screen and (scripting: enabled) {
+  .rb-fig:not([data-seen]) *,
+  .rb-fig:not([data-seen]) *::before,
+  .rb-fig:not([data-seen]) *::after { animation-play-state: paused !important; }
+}
+@media print {
+  .rb-fig * { animation: none !important; }
+}
+.rb-mermaid__canvas { overflow-x: auto; text-align: center; }
+.rb-mermaid__canvas svg { height: auto; }
+.rb-mermaid__source { margin: 0; padding: 16px; overflow-x: auto; border-radius: var(--aui-radius-lg); background: var(--aui-subtle); font-family: var(--font-mono); font-size: 12px; text-align: start; }
+
+/* AUI's code block has no diff, so added and removed lines are marked here. */
+.ui-codec__line[data-diff="added"] { background: var(--aui-success-soft); color: var(--aui-success); }
+.ui-codec__line[data-diff="removed"] { background: var(--aui-danger-soft); color: var(--aui-danger); }
+
+/* End of an article */
+.rb-next { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); margin-top: 64px; padding-top: 32px; border-top: 1px solid var(--aui-border); }
+.rb-next > :only-child { grid-column: 1 / -1; }
+.rb-next .ui-crdc { position: relative; align-content: start; }
+.rb-next__dir { font-size: 12px; line-height: 16px; color: var(--rb-quiet); }
+.rb-next .ui-crdc__title { font-size: 15px; line-height: 22px; }
+
+@media (max-width: 1099px) {
+  .rb-shell { grid-template-columns: minmax(0, 640px); justify-content: center; }
+  .rb-main { grid-column: 1; }
+  .rb-side { display: none; }
+  .rb-inline-toc { display: block; margin-top: 24px; border-block: 1px solid var(--aui-border); }
+  .rb-inline-toc summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; font-weight: 500; cursor: pointer; list-style: none; }
+  .rb-inline-toc summary::-webkit-details-marker { display: none; }
+  .rb-inline-toc summary svg { width: 16px; height: 16px; color: var(--rb-quiet); transition: transform var(--duration-standard) var(--aui-ease); }
+  .rb-inline-toc[open] summary svg { transform: rotate(180deg); }
+  .rb-inline-toc ol { display: grid; padding: 0 0 12px; list-style: none; }
+  .rb-inline-toc .rb-jump { display: flex; align-items: center; min-height: 44px; font-size: 15px; line-height: 22px; color: var(--rb-quiet); }
+}
+@media (max-width: 860px) {
+  .rb-shell { padding: 32px 16px 64px; }
+  .rb-article__title { font-size: 32px; line-height: 38px; }
+  .rb-article__lead { font-size: 17px; line-height: 27px; }
+  .rb-prose { margin-top: 24px; font-size: 16px; line-height: 27px; }
+  .rb-prose > h2 { margin-top: 40px; font-size: 22px; line-height: 29px; }
+  .rb-prose > h3 { margin-top: 32px; font-size: 18px; line-height: 26px; }
+  .rb-table :is(th, td) { min-width: 72px; padding: 8px 10px; }
+  .rb-next { grid-template-columns: minmax(0, 1fr); margin-top: 48px; }
+}
+@media (pointer: coarse) {
+  .rb-toc .rb-jump { padding-block: 10px; }
+}

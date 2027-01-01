@@ -1,0 +1,13 @@
+{% from "_icons.html" import icon %}
+
+{# The line above a title: categories, then the date. `size` is the badge size, `tones` colors the badges by hue. #}
+{% macro meta(article, size, tones=false) %}
+{% set tone_of = {'orange': 'warning', 'green': 'success', 'red': 'danger', 'purple': 'purple', 'blue': 'info', 'yellow': 'neutral'} %}
+{% for category in article.categories %}
+<span class="ui-bdgc" data-tone="{{ tone_of[category.hue] if tones else 'neutral' }}" data-size="{{ size }}"><span class="ui-bdgc__label">{{ category.name }}</span></span>
+{% endfor %}
+{% if article.repost %}
+<span class="ui-bdgc rb-repost" data-tone="neutral" data-size="{{ size }}" data-lead="true"><span class="ui-bdgc__icon">{{ icon('repost', 2) }}</span><span class="ui-bdgc__label">Repost</span></span>
+{% endif %}
+<span>{{ 'Shared ' if article.repost and tones }}<time datetime="{{ article.date }}">{{ article.date | short_date }}</time>{% if not article.repost %} · {{ article.reading_time }} min read{% endif %}</span>
+{% endmacro %}

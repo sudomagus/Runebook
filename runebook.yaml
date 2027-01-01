@@ -1,0 +1,47 @@
+# Everything about the site and its articles except the text itself.
+# An article's title and description live here and nowhere else: its Markdown file starts with the first paragraph.
+
+site:
+  title: Runebook
+  author: sudomagus
+  url: https://sudomagus.github.io/Runebook/
+  tagline: Articles on AI engineering by sudomagus. What to build, how to test it and what breaks.
+  repost_tagline: Articles by other people that are worth your time, each with a short note from sudomagus.
+
+# hue: orange, green, red, purple, blue or yellow. mascot: what the mascot does while the category is open.
+categories:
+  context:
+    name: Context
+    hue: orange
+    mascot: memorizing
+    description: Articles on context. What to put in the window, in what order, and what to leave out.
+  agents:
+    name: Agents
+    hue: green
+    mascot: connecting
+    description: Articles on agents. How to build the loop, describe the tools and decide when to stop.
+  evals:
+    name: Evals
+    hue: red
+    mascot: testing
+    description: Articles on evals. How to test a prompt, when to trust a judge and how to read a failure.
+  retrieval:
+    name: Retrieval
+    hue: purple
+    mascot: researching
+    description: Articles on retrieval. How to find the right passage, and how to notice when you didn’t.
+  production:
+    name: Production
+    hue: blue
+    mascot: shipping
+    description: Articles on production. What to do when the model is slow, refuses to answer or goes down.
+
+# The first category gives an article its color. reading_time is in minutes; for a repost it is optional
+# and means the original. The site sorts articles by date.
+articles:
+  - file: articles/pi-durable.md
+    title: "Pi Durable: the agent is a file, not a process"
+    description: What each brick is for, and how to wire them into a Slack agent, a software factory or a system of your own.
+    categories: [agents, production]
+    date: 2027-01-01
+    reading_time: 9
