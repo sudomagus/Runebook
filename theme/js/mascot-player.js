@@ -69,6 +69,11 @@
     script.onload = begin;
     document.head.append(script);
   }
-  if (document.readyState === 'complete') load();
-  else addEventListener('load', load, { once: true });
+  function loadAfterPage() {
+    if (document.readyState === 'complete') load();
+    else addEventListener('load', load, { once: true });
+  }
+  // In a page prepared ahead of the click, he waits until the reader opens it.
+  if (document.prerendering) document.addEventListener('prerenderingchange', loadAfterPage, { once: true });
+  else loadAfterPage();
 })();

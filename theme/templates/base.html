@@ -14,12 +14,15 @@
 {% block head %}{% endblock %}
 <link rel="icon" href="{{ icon_url }}" type="image/svg+xml">
 <link rel="preload" href="{{ font_url }}" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{{ css_url }}">
-{% block styles %}{% endblock %}
+<style>{{ styles }}</style>
 <script>{{ theme_js }}</script>
 <script src="{{ site_js }}" defer></script>
 {% block scripts %}{% endblock %}
-<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"{{ base }}*"},"eagerness":"moderate"}]}</script>
+{# The likeliest next pages are fetched right away. The first of them, and any link once it is pointed at, is also drawn in the background. #}
+<script type="speculationrules">{
+"prefetch":[{"where":{"selector_matches":".rb-logo, .rb-tile:nth-child(-n+6) a, .rb-next a"},"eagerness":"immediate"}],
+"prerender":[{"where":{"selector_matches":".rb-tile:first-child a, .rb-next > :first-child a"},"eagerness":"immediate"},
+{"where":{"and":[{"href_matches":"{{ base }}*"},{"not":{"selector_matches":"[href^='#']"}}]},"eagerness":"eager"}]}</script>
 </head>
 <body class="rb" {% block body_attributes %}{% endblock %}>
 <a class="rb-skip" href="#main">Skip to content</a>

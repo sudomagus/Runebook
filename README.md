@@ -69,6 +69,7 @@ runebook/          the tool
 ├── markdown.py      parses an article once, for the checks and the build
 ├── highlight.py     colors code at build time
 ├── design_system.py finds the components a page uses
+├── styles.py        keeps only the CSS a page can match
 ├── checks/          one module for prose, one for figures
 ├── build.py         writes dist/
 └── serve.py         previews it
@@ -77,7 +78,7 @@ dist/              the finished site, which GitHub publishes as it is
 tests/
 ```
 
-To keep pages fast, code is highlighted at build time, each article loads only the component styles it uses, Mermaid loads only when a diagram comes near the screen, and the mascot only where it is visible. File names contain a hash of their content.
+To keep pages fast, code is highlighted at build time, each page carries the CSS it can match and nothing else, the likeliest next pages are fetched and drawn before the click, Mermaid loads only when a diagram comes near the screen, and the mascot only where it is visible. File names contain a hash of their content.
 
 Run the tests with `uv run pytest`.
 

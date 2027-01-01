@@ -7,7 +7,6 @@ from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from markupsafe import Markup
-from rcssmin import cssmin
 from rjsmin import jsmin
 
 from runebook.assets import Assets
@@ -15,8 +14,10 @@ from runebook.catalog import Article, Catalog
 from runebook.design_system import DesignSystem
 from runebook.markdown import Document, article_link
 from runebook.project import Project
+from runebook.styles import page_css
 
 SITE_CSS = ("base", "shell", "library", "article", "search")
+STYLES = "/*styles*/"  # where base.html wants the CSS, which depends on the rest of the page
 
 
 @dataclass(frozen=True)
@@ -46,6 +47,7 @@ class _Builder:
         self._page(
             "index.html",
             "library.html",
+            scripts=("library", "mascot-player"),
             library_js=self._inline_script("library"),
             mascot_js=self._script("mascot"),
             player_js=self._script("mascot-player"),
@@ -65,13 +67,14 @@ class _Builder:
         font = self._file(self.project.design_system / "fonts/inter-latin-wght-normal.woff2")
         sources = [path.read_text(encoding="utf-8") for path in (*folder.glob("*.html"), *self._js_folder.glob("*.js"))]
         self.site_components = self.design_system.used_in("\n".join(sources))
+        self.site_css = self._site_css(font)
         templates.globals.update(
             site=self.catalog.site,
             base=self.base,
             catalog=self.catalog,
             article_url=self._article_url,
             font_url=font,
-            css_url=self.assets.add("site.css", self._site_css(font)),
+            styles=STYLES,
             theme_js=self._inline_script("theme"),
             site_js=self._script("site"),
             search_url=self.assets.add("search.json", self._search_index()),
@@ -79,10 +82,14 @@ class _Builder:
         )
         return templates
 
-    def _page(self, target: str, template: str, **values) -> None:
+    def _page(self, target: str, template: str, scripts: tuple[str, ...] = (), component_css: str = "", **values) -> None:
+        """`scripts` are the ones only this page runs, which can use classes that its HTML doesn't."""
         path = self.project.output / target
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(self.templates.get_template(template).render(**values), encoding="utf-8")
+        page = self.templates.get_template(template).render(**values)
+        sources = [(self._js_folder / f"{name}.js").read_text(encoding="utf-8") for name in ("theme", "site", *scripts)]
+        css = page_css(f"{self.site_css}\n{component_css}", page, sources)
+        path.write_text(page.replace(STYLES, css, 1), encoding="utf-8")
 
     def _article_page(self, article: Article) -> None:
         document = Document(article.file.read_text(encoding="utf-8"))
@@ -91,11 +98,12 @@ class _Builder:
         self._page(
             f"articles/{article.slug}/index.html",
             "article.html",
+            scripts=("article",),
             article=article,
             body=Markup(body),
             headings=[heading for heading in document.headings if heading.level == 2],
             neighbors=self._neighbors(article),
-            component_css=[self.assets.add(f"{c.prefix}.css", cssmin(c.css)) for c in components],
+            component_css="\n".join(component.css for component in components),
             article_js=self._script("article"),
         )
 
@@ -127,7 +135,7 @@ class _Builder:
         tokens = self.design_system.tokens_css.replace("fonts/inter-latin-wght-normal.woff2", font_url)
         components = [component.css for component in self.site_components]
         theme = [(self.project.theme / f"css/{name}.css").read_text(encoding="utf-8") for name in SITE_CSS]
-        return cssmin("\n".join([tokens, theme[0], *components, *theme[1:]]))
+        return "\n".join([tokens, theme[0], *components, *theme[1:]])
 
     def _search_index(self) -> str:
         articles = [
